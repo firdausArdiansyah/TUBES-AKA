@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Binary Search Akademik: Iteratif vs Rekursif</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">AKA</div>
+        <div>
+          <h1>Binary Search: Iteratif vs Rekursif</h1>
+          <p class="subtitle">Pencarian Cepat Data Nilai &amp; Performa Ujian Siswa (Dataset Kaggle: Students Performance in Exams)</p>
+        </div>
+      </div>
+      <div class="complexity-pills">
+        <span class="pill">Best Case: <strong>&Omega;(1)</strong></span>
+        <span class="pill">Avg / Worst: <strong>O(log n)</strong></span>
+        <span class="pill">Space: <strong>O(1) vs O(log n)</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- 1. PANEL KONTROL UTAMA -->
+    <section class="card">
+      <div class="card-header">
+        <h2>1. Pengaturan Input, Algoritma, dan Pencarian</h2>
+        <p>Masukkan ukuran data (<code>n</code>) dan pilih metode agar data siswa, tabel perbandingan, dan grafik <em>running time</em> diperbarui otomatis.</p>
+      </div>
+
+      <div class="controls-grid">
+        <div class="form-group">
+          <label for="input-n">Ukuran Data Siswa (<code>n</code>)</label>
+          <div class="input-row">
+            <input id="input-n" type="number" min="1" max="100000" value="1000">
+            <button id="btn-run-all" class="btn btn-primary" type="button">Proses &amp; Hitung</button>
+          </div>
+          <div class="chip-row" aria-label="Preset ukuran data n">
+            <button class="chip n-preset" data-n="50" type="button">n = 50</button>
+            <button class="chip n-preset" data-n="500" type="button">n = 500</button>
+            <button class="chip n-preset" data-n="1000" type="button">n = 1.000</button>
+            <button class="chip n-preset" data-n="5000" type="button">n = 5.000</button>
+            <button class="chip n-preset" data-n="10000" type="button">n = 10.000</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Pilih Algoritma</label>
+          <div class="segmented" role="radiogroup" aria-label="Pilihan metode algoritma">
+            <label class="seg-option">
+              <input type="radio" name="algo-mode" value="iterative">
+              <span>Iteratif</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="algo-mode" value="recursive">
+              <span>Rekursif</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="algo-mode" value="both" checked>
+              <span>Keduanya</span>
+            </label>
+          </div>
+          <small class="hint">Ubah pilihan untuk membandingkan Iteratif, Rekursif, atau keduanya sekaligus.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="score-key-select">Kolom Kunci &amp; Skenario Uji</label>
+          <select id="score-key-select" aria-label="Kolom nilai kunci Binary Search">
+            <option value="average" selected>Rata-Rata Ujian (Math+Reading+Writing)/3</option>
+            <option value="math">Math Score (0–100)</option>
+            <option value="reading">Reading Score (0–100)</option>
+            <option value="writing">Writing Score (0–100)</option>
+          </select>
+          <select id="scenario-select" class="mt-4" aria-label="Skenario uji Binary Search">
+            <option value="worst" selected>Worst Case: Target Tidak Ada, O(log n)</option>
+            <option value="average">Average Case: Target Acak, O(log n)</option>
+            <option value="best">Best Case: Elemen Tengah, O(1)</option>
+          </select>
+          <div class="input-row mt-4">
+            <input id="search-target" type="number" step="any" min="0" max="200" placeholder="Target Nilai (0 s.d. 100)">
+            <button id="btn-search-only" class="btn btn-outline" type="button">Cari Nilai</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="bench-progress-wrap" class="progress-wrap" hidden>
+        <div class="progress-track">
+          <div id="bench-progress-bar" class="progress-bar"></div>
+        </div>
+        <span id="bench-progress-text" class="progress-text">Menghitung running time...</span>
+      </div>
+    </section>
+
+    <!-- 2. HASIL PENCARIAN STUDI KASUS -->
+    <section class="card mt-18">
+      <div class="card-header row-between">
+        <div>
+          <h2>2. Hasil Pencarian Nilai &amp; Dataset Kaggle Terurut</h2>
+          <p id="dataset-meta">Menampilkan data <em>Students Performance in Exams</em> (Kaggle) terurut menaik.</p>
+        </div>
+        <div class="chart-toolbar">
+          <input id="csv-file-input" type="file" accept=".csv,text/csv" hidden>
+          <button id="btn-upload-csv" class="btn btn-outline btn-sm" type="button">Muat CSV Kaggle</button>
+          <button id="btn-reset-csv" class="btn btn-outline btn-sm" type="button" hidden>Reset Kaggle Asli</button>
+          <button id="btn-toggle-table" class="btn btn-outline btn-sm" type="button">Sembunyikan Tabel Data</button>
+        </div>
+      </div>
+
+      <div id="search-result-box" class="result-box"></div>
+
+      <div id="student-table-section" class="mt-14">
+        <div class="row-between mb-8">
+          <small class="hint">Klik <strong>Cari Nilai Ini</strong> pada salah satu baris untuk menguji pencarian langsung pada nilai tersebut.</small>
+          <div class="pagination-controls">
+            <button id="btn-prev-page" class="btn btn-outline btn-sm" type="button">Sebelumnya</button>
+            <span id="page-indicator" class="page-indicator">Hal 1</span>
+            <button id="btn-next-page" class="btn btn-outline btn-sm" type="button">Berikutnya</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Indeks</th>
+                <th>ID</th>
+                <th>Gender</th>
+                <th>Race/Ethnicity</th>
+                <th>Parental Education</th>
+                <th>Lunch</th>
+                <th>Test Prep</th>
+                <th>Math</th>
+                <th>Reading</th>
+                <th>Writing</th>
+                <th>Rata-Rata</th>
+                <th>Grade</th>
+                <th>Performa</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="student-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. VISUALISASI GRAFIK RUNNING TIME -->
+    <section class="card mt-18">
+      <div class="card-header row-between">
+        <div>
+          <h2>3. Visualisasi Grafik Running Time (1 s.d. <span id="chart-max-n">1.000</span>)</h2>
+          <p>Terbentuk otomatis dari ukuran masukan <code>n</code>. Arahkan kursor ke grafik untuk melihat detail tiap titik.</p>
+        </div>
+        <div class="chart-toolbar">
+          <select id="chart-metric" aria-label="Metrik grafik">
+            <option value="avgNs" selected>Rata-rata Waktu (ns)</option>
+            <option value="totalMs">Total Waktu Batch (ms)</option>
+            <option value="comparisons">Jumlah Perbandingan</option>
+          </select>
+          <select id="chart-xscale" aria-label="Skala sumbu X">
+            <option value="linear" selected>Sumbu X: Linear</option>
+            <option value="log">Sumbu X: Logaritmik</option>
+          </select>
+          <button id="btn-export-png" class="btn btn-outline btn-sm" type="button">Unduh PNG</button>
+          <button id="btn-clear-chart" class="btn btn-danger-outline btn-sm" type="button">Hapus Grafik</button>
+        </div>
+      </div>
+
+      <div class="chart-stage">
+        <canvas id="benchmark-canvas"></canvas>
+        <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+      </div>
+    </section>
+
+    <!-- 4. TABEL PERBANDINGAN RUNNING TIME -->
+    <section class="card mt-18">
+      <div class="card-header row-between">
+        <div>
+          <h2>4. Tabel Perbandingan Running Time Iteratif vs Rekursif</h2>
+          <p>Perbandingan aktual waktu eksekusi, jumlah perbandingan, dan kedalaman stack pada tiap ukuran masukan hingga <code>n</code>.</p>
+        </div>
+        <button id="btn-export-csv" class="btn btn-outline btn-sm" type="button">Unduh CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead id="benchmark-table-head">
+            <tr>
+              <th>Input Size (n)</th>
+              <th>Skenario</th>
+              <th>Kelas</th>
+              <th>Iteratif (ns)</th>
+              <th>Iteratif Batch (ms)</th>
+              <th>Perbandingan Iteratif</th>
+              <th>Rekursif (ns)</th>
+              <th>Rekursif Batch (ms)</th>
+              <th>Perbandingan Rekursif</th>
+              <th>Depth Stack</th>
+              <th>Perbandingan Kecepatan</th>
+            </tr>
+          </thead>
+          <tbody id="benchmark-table-body">
+            <tr>
+              <td colspan="11" class="empty-cell">Masukkan nilai n untuk melihat perbandingan running time.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="dynamic-conclusion" class="conclusion-box mt-14"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>Tugas Besar Analisis Kompleksitas Algoritma | Kelompok 11 &mdash; Binary Search Iteratif vs Rekursif (Dataset Kaggle: Students Performance in Exams)</span>
+    </div>
+  </footer>
+
+  <script src="src/algorithms.js"></script>
+  <script src="src/data.js"></script>
+  <script src="src/benchmark.js"></script>
+  <script src="src/chart.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
