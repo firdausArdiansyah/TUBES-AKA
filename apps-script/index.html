@@ -1,0 +1,2993 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Binary Search Akademik: Iteratif vs Rekursif</title>
+  <style>
+:root {
+  /* Burgundy & Cream Palette */
+  --pal-burgundy: #800020;
+  --pal-vintage: #9B1D30;
+  --pal-wine: #B0303C;
+  --pal-oxblood: #5E0F1A;
+  --pal-dark-burgundy: #3B0A12;
+
+  --pal-cream: #FFF5E1;
+  --pal-ivory: #F7ECD4;
+  --pal-soft-cream: #EFE2C6;
+  --pal-warm-cream: #E6D7B9;
+  --pal-dark-cream: #DCC8A3;
+
+  --bg: var(--pal-ivory);
+  --surface: var(--pal-cream);
+  --surface-alt: var(--pal-soft-cream);
+  --border: var(--pal-dark-cream);
+  --text: var(--pal-dark-burgundy);
+  --text-muted: var(--pal-oxblood);
+  --shadow: 0 2px 8px rgba(59, 10, 18, 0.06), 0 10px 24px rgba(59, 10, 18, 0.05);
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--pal-soft-cream);
+  color: var(--pal-dark-burgundy);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  border: 1px solid var(--pal-dark-cream);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.topbar {
+  background: rgba(255, 245, 225, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--pal-dark-cream);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.brand > div {
+  min-width: 0;
+}
+
+.brand-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--pal-burgundy), var(--pal-oxblood) 60%, var(--pal-dark-burgundy));
+  color: var(--pal-cream);
+  font-weight: 800;
+  font-size: 0.95rem;
+  display: grid;
+  place-items: center;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(94, 15, 26, 0.25);
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--pal-dark-burgundy);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--pal-oxblood);
+}
+
+.complexity-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  background: var(--pal-soft-cream);
+  border: 1px solid var(--pal-dark-cream);
+  color: var(--pal-dark-burgundy);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+
+.main-content {
+  padding-top: 22px;
+  padding-bottom: 42px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--pal-dark-cream);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.card-header {
+  margin-bottom: 14px;
+}
+
+.card-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--pal-dark-burgundy);
+}
+
+.card-header p {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--pal-oxblood);
+}
+
+.row-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mt-4 { margin-top: 4px; }
+.mt-14 { margin-top: 14px; }
+.mt-18 { margin-top: 18px; }
+.mb-8 { margin-bottom: 8px; }
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1.15fr;
+  gap: 16px;
+}
+
+.controls-grid > *,
+.metrics-mini-grid > *,
+.student-match-item > * {
+  min-width: 0;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--pal-dark-burgundy);
+}
+
+input[type="number"],
+select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--pal-dark-cream);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  background: var(--pal-ivory);
+  color: var(--pal-dark-burgundy);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+input:focus,
+select:focus {
+  background: var(--pal-cream);
+  border-color: var(--pal-burgundy);
+  box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.16);
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.input-row > input {
+  flex: 1;
+}
+
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 9px 15px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, transform 0.05s, border-color 0.15s;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--pal-burgundy);
+  color: var(--pal-cream);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--pal-oxblood);
+}
+
+.btn-outline {
+  background: var(--pal-cream);
+  color: var(--pal-dark-burgundy);
+  border: 1px solid var(--pal-dark-cream);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: var(--pal-soft-cream);
+  border-color: var(--pal-burgundy);
+}
+
+.btn-danger-outline {
+  background: var(--pal-cream);
+  color: var(--pal-wine);
+  border: 1px solid var(--pal-wine);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: rgba(176, 48, 60, 0.12);
+  border-color: var(--pal-burgundy);
+  color: var(--pal-burgundy);
+}
+
+.btn-sm {
+  padding: 6px 11px;
+  font-size: 0.8rem;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--pal-soft-cream);
+  border: 1px solid var(--pal-dark-cream);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.seg-option {
+  cursor: pointer;
+  margin: 0;
+}
+
+.seg-option input {
+  display: none;
+}
+
+.seg-option span {
+  display: block;
+  text-align: center;
+  padding: 7px 8px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--pal-oxblood);
+  transition: background 0.15s, color 0.15s;
+}
+
+.seg-option input:checked + span {
+  background: var(--pal-burgundy);
+  color: var(--pal-cream);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  border: 1px solid var(--pal-dark-cream);
+  background: var(--pal-soft-cream);
+  color: var(--pal-dark-burgundy);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.chip:hover {
+  border-color: var(--pal-burgundy);
+  color: var(--pal-burgundy);
+  background: var(--pal-warm-cream);
+}
+
+.hint {
+  font-size: 0.78rem;
+  color: var(--pal-oxblood);
+}
+
+.progress-wrap {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-track {
+  height: 7px;
+  background: var(--pal-soft-cream);
+  border: 1px solid var(--pal-dark-cream);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--pal-wine), var(--pal-burgundy));
+  transition: width 0.15s;
+}
+
+.progress-text {
+  font-size: 0.8rem;
+  color: var(--pal-oxblood);
+}
+
+.result-box {
+  border: 1px solid var(--pal-dark-cream);
+  border-radius: 10px;
+  background: var(--pal-ivory);
+  padding: 14px;
+}
+
+.result-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.badge-success {
+  background: var(--pal-warm-cream);
+  color: var(--pal-dark-burgundy);
+  border: 1px solid var(--pal-burgundy);
+}
+
+.badge-danger {
+  background: rgba(176, 48, 60, 0.14);
+  color: var(--pal-burgundy);
+  border: 1px solid var(--pal-wine);
+}
+
+.badge-iter {
+  background: var(--pal-dark-burgundy);
+  color: var(--pal-cream);
+}
+
+.badge-rec {
+  background: var(--pal-soft-cream);
+  color: var(--pal-burgundy);
+  border: 1px solid var(--pal-vintage);
+}
+
+.badge-grade {
+  background: var(--pal-soft-cream);
+  color: var(--pal-dark-burgundy);
+  border: 1px solid var(--pal-dark-cream);
+}
+
+.metrics-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.metric-mini {
+  background: var(--pal-cream);
+  border: 1px solid var(--pal-dark-cream);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.metric-mini h4 {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  color: var(--pal-oxblood);
+}
+
+.metric-mini p {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--pal-dark-burgundy);
+}
+
+.student-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.student-match-item {
+  background: var(--pal-warm-cream);
+  border: 1px solid var(--pal-dark-cream);
+  border-left: 4px solid var(--pal-burgundy);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 6px 12px;
+  font-size: 0.84rem;
+}
+
+.trace-details {
+  margin-top: 10px;
+  background: var(--pal-cream);
+  border: 1px solid var(--pal-dark-cream);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+}
+
+.trace-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--pal-burgundy);
+}
+
+.trace-list {
+  margin: 8px 0 2px;
+  padding-left: 20px;
+  color: var(--pal-dark-burgundy);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--pal-dark-cream);
+  border-radius: 8px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--pal-dark-cream);
+  white-space: nowrap;
+}
+
+.data-table thead th {
+  background: var(--pal-dark-burgundy);
+  font-weight: 700;
+  color: var(--pal-cream);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.data-table tbody tr:nth-child(odd) {
+  background: var(--pal-cream);
+}
+
+.data-table tbody tr:nth-child(even) {
+  background: var(--pal-soft-cream);
+}
+
+.data-table tbody tr:hover {
+  background: var(--pal-warm-cream);
+}
+
+.data-table tbody tr.highlight-row {
+  background: var(--pal-warm-cream);
+}
+
+.data-table tbody tr.highlight-row td:first-child {
+  box-shadow: inset 4px 0 0 var(--pal-burgundy);
+}
+
+.empty-cell {
+  text-align: center !important;
+  color: var(--pal-oxblood);
+  padding: 24px !important;
+  background: var(--pal-cream) !important;
+}
+
+.empty-note {
+  color: var(--pal-oxblood);
+  font-size: 0.86rem;
+  margin: 0;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-indicator {
+  font-size: 0.83rem;
+  color: var(--pal-oxblood);
+  font-weight: 600;
+}
+
+.chart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-toolbar select {
+  width: auto;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
+.chart-stage {
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--pal-dark-cream);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--pal-cream);
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(255, 245, 225, 0.97);
+  border: 1px solid var(--pal-burgundy);
+  color: var(--pal-dark-burgundy);
+  padding: 8px 11px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  box-shadow: 0 8px 20px rgba(59, 10, 18, 0.18);
+  z-index: 5;
+}
+
+.conclusion-box {
+  background: var(--pal-ivory);
+  border: 1px solid var(--pal-dark-cream);
+  border-left: 4px solid var(--pal-burgundy);
+  border-radius: 8px;
+  padding: 13px 15px;
+  font-size: 0.88rem;
+  color: var(--pal-dark-burgundy);
+}
+
+.conclusion-box p {
+  margin: 0;
+}
+
+.footer {
+  border-top: 1px solid var(--pal-dark-cream);
+  background: var(--pal-cream);
+  padding: 16px 0;
+  font-size: 0.8rem;
+  color: var(--pal-oxblood);
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .controls-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 12px;
+  }
+  .topbar {
+    position: static;
+  }
+  .topbar-inner {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    gap: 10px;
+  }
+  .brand h1 {
+    font-size: 1.02rem;
+  }
+  .subtitle {
+    font-size: 0.78rem;
+  }
+  .complexity-pills {
+    gap: 6px;
+  }
+  .pill {
+    font-size: 0.72rem;
+    padding: 4px 8px;
+  }
+  .main-content {
+    padding-top: 14px;
+    padding-bottom: 28px;
+  }
+  .card {
+    padding: 14px;
+  }
+  input[type="number"],
+  select {
+    font-size: 16px;
+    min-height: 42px;
+  }
+  .btn {
+    min-height: 40px;
+  }
+  .btn-sm {
+    min-height: 36px;
+  }
+  .input-row {
+    flex-direction: column;
+  }
+  .input-row > .btn {
+    width: 100%;
+  }
+  .student-match-item {
+    grid-template-columns: 1fr;
+  }
+  .pagination-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .chart-toolbar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .chart-toolbar select {
+    width: 100%;
+    font-size: 14px;
+  }
+  .chart-tooltip {
+    max-width: calc(100% - 16px);
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .chart-toolbar {
+    grid-template-columns: 1fr;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">AKA</div>
+        <div>
+          <h1>Binary Search: Iteratif vs Rekursif</h1>
+          <p class="subtitle">Pencarian Cepat Data Nilai &amp; Performa Ujian Siswa (Dataset Kaggle: Students Performance in Exams)</p>
+        </div>
+      </div>
+      <div class="complexity-pills">
+        <span class="pill">Best Case: <strong>&Omega;(1)</strong></span>
+        <span class="pill">Avg / Worst: <strong>O(log n)</strong></span>
+        <span class="pill">Space: <strong>O(1) vs O(log n)</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- 1. PANEL KONTROL UTAMA -->
+    <section class="card">
+      <div class="card-header">
+        <h2>1. Pengaturan Input, Algoritma, dan Pencarian</h2>
+        <p>Masukkan ukuran data (<code>n</code>) dan pilih metode agar data siswa, tabel perbandingan, dan grafik <em>running time</em> diperbarui otomatis.</p>
+      </div>
+
+      <div class="controls-grid">
+        <div class="form-group">
+          <label for="input-n">Ukuran Data Siswa (<code>n</code>)</label>
+          <div class="input-row">
+            <input id="input-n" type="number" min="1" max="100000" value="1000">
+            <button id="btn-run-all" class="btn btn-primary" type="button">Proses &amp; Hitung</button>
+          </div>
+          <div class="chip-row" aria-label="Preset ukuran data n">
+            <button class="chip n-preset" data-n="50" type="button">n = 50</button>
+            <button class="chip n-preset" data-n="500" type="button">n = 500</button>
+            <button class="chip n-preset" data-n="1000" type="button">n = 1.000</button>
+            <button class="chip n-preset" data-n="5000" type="button">n = 5.000</button>
+            <button class="chip n-preset" data-n="10000" type="button">n = 10.000</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Pilih Algoritma</label>
+          <div class="segmented" role="radiogroup" aria-label="Pilihan metode algoritma">
+            <label class="seg-option">
+              <input type="radio" name="algo-mode" value="iterative">
+              <span>Iteratif</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="algo-mode" value="recursive">
+              <span>Rekursif</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="algo-mode" value="both" checked>
+              <span>Keduanya</span>
+            </label>
+          </div>
+          <small class="hint">Ubah pilihan untuk membandingkan Iteratif, Rekursif, atau keduanya sekaligus.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="score-key-select">Kolom Kunci &amp; Skenario Uji</label>
+          <select id="score-key-select" aria-label="Kolom nilai kunci Binary Search">
+            <option value="average" selected>Rata-Rata Ujian (Math+Reading+Writing)/3</option>
+            <option value="math">Math Score (0–100)</option>
+            <option value="reading">Reading Score (0–100)</option>
+            <option value="writing">Writing Score (0–100)</option>
+          </select>
+          <select id="scenario-select" class="mt-4" aria-label="Skenario uji Binary Search">
+            <option value="worst" selected>Worst Case: Target Tidak Ada, O(log n)</option>
+            <option value="average">Average Case: Target Acak, O(log n)</option>
+            <option value="best">Best Case: Elemen Tengah, O(1)</option>
+          </select>
+          <div class="input-row mt-4">
+            <input id="search-target" type="number" step="any" min="0" max="200" placeholder="Target Nilai (0 s.d. 100)">
+            <button id="btn-search-only" class="btn btn-outline" type="button">Cari Nilai</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="bench-progress-wrap" class="progress-wrap" hidden>
+        <div class="progress-track">
+          <div id="bench-progress-bar" class="progress-bar"></div>
+        </div>
+        <span id="bench-progress-text" class="progress-text">Menghitung running time...</span>
+      </div>
+    </section>
+
+    <!-- 2. HASIL PENCARIAN STUDI KASUS -->
+    <section class="card mt-18">
+      <div class="card-header row-between">
+        <div>
+          <h2>2. Hasil Pencarian Nilai &amp; Dataset Kaggle Terurut</h2>
+          <p id="dataset-meta">Menampilkan data <em>Students Performance in Exams</em> (Kaggle) terurut menaik.</p>
+        </div>
+        <div class="chart-toolbar">
+          <input id="csv-file-input" type="file" accept=".csv,text/csv" hidden>
+          <button id="btn-upload-csv" class="btn btn-outline btn-sm" type="button">Muat CSV Kaggle</button>
+          <button id="btn-reset-csv" class="btn btn-outline btn-sm" type="button" hidden>Reset Kaggle Asli</button>
+          <button id="btn-toggle-table" class="btn btn-outline btn-sm" type="button">Sembunyikan Tabel Data</button>
+        </div>
+      </div>
+
+      <div id="search-result-box" class="result-box"></div>
+
+      <div id="student-table-section" class="mt-14">
+        <div class="row-between mb-8">
+          <small class="hint">Klik <strong>Cari Nilai Ini</strong> pada salah satu baris untuk menguji pencarian langsung pada nilai tersebut.</small>
+          <div class="pagination-controls">
+            <button id="btn-prev-page" class="btn btn-outline btn-sm" type="button">Sebelumnya</button>
+            <span id="page-indicator" class="page-indicator">Hal 1</span>
+            <button id="btn-next-page" class="btn btn-outline btn-sm" type="button">Berikutnya</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Indeks</th>
+                <th>ID</th>
+                <th>Gender</th>
+                <th>Race/Ethnicity</th>
+                <th>Parental Education</th>
+                <th>Lunch</th>
+                <th>Test Prep</th>
+                <th>Math</th>
+                <th>Reading</th>
+                <th>Writing</th>
+                <th>Rata-Rata</th>
+                <th>Grade</th>
+                <th>Performa</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="student-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. VISUALISASI GRAFIK RUNNING TIME -->
+    <section class="card mt-18">
+      <div class="card-header row-between">
+        <div>
+          <h2>3. Visualisasi Grafik Running Time (1 s.d. <span id="chart-max-n">1.000</span>)</h2>
+          <p>Terbentuk otomatis dari ukuran masukan <code>n</code>. Arahkan kursor ke grafik untuk melihat detail tiap titik.</p>
+        </div>
+        <div class="chart-toolbar">
+          <select id="chart-metric" aria-label="Metrik grafik">
+            <option value="avgNs" selected>Rata-rata Waktu (ns)</option>
+            <option value="totalMs">Total Waktu Batch (ms)</option>
+            <option value="comparisons">Jumlah Perbandingan</option>
+          </select>
+          <select id="chart-xscale" aria-label="Skala sumbu X">
+            <option value="linear" selected>Sumbu X: Linear</option>
+            <option value="log">Sumbu X: Logaritmik</option>
+          </select>
+          <button id="btn-export-png" class="btn btn-outline btn-sm" type="button">Unduh PNG</button>
+          <button id="btn-clear-chart" class="btn btn-danger-outline btn-sm" type="button">Hapus Grafik</button>
+        </div>
+      </div>
+
+      <div class="chart-stage">
+        <canvas id="benchmark-canvas"></canvas>
+        <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+      </div>
+    </section>
+
+    <!-- 4. TABEL PERBANDINGAN RUNNING TIME -->
+    <section class="card mt-18">
+      <div class="card-header row-between">
+        <div>
+          <h2>4. Tabel Perbandingan Running Time Iteratif vs Rekursif</h2>
+          <p>Perbandingan aktual waktu eksekusi, jumlah perbandingan, dan kedalaman stack pada tiap ukuran masukan hingga <code>n</code>.</p>
+        </div>
+        <button id="btn-export-csv" class="btn btn-outline btn-sm" type="button">Unduh CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead id="benchmark-table-head">
+            <tr>
+              <th>Input Size (n)</th>
+              <th>Skenario</th>
+              <th>Kelas</th>
+              <th>Iteratif (ns)</th>
+              <th>Iteratif Batch (ms)</th>
+              <th>Perbandingan Iteratif</th>
+              <th>Rekursif (ns)</th>
+              <th>Rekursif Batch (ms)</th>
+              <th>Perbandingan Rekursif</th>
+              <th>Depth Stack</th>
+              <th>Perbandingan Kecepatan</th>
+            </tr>
+          </thead>
+          <tbody id="benchmark-table-body">
+            <tr>
+              <td colspan="11" class="empty-cell">Masukkan nilai n untuk melihat perbandingan running time.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="dynamic-conclusion" class="conclusion-box mt-14"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>Tugas Besar Analisis Kompleksitas Algoritma | Kelompok 11 &mdash; Binary Search Iteratif vs Rekursif (Dataset Kaggle: Students Performance in Exams)</span>
+    </div>
+  </footer>
+
+  <script>
+/**
+ * Implementasi Algoritma Binary Search (Iteratif & Rekursif)
+ * Studi Kasus: Pencarian data nilai dan performa mahasiswa terurut berdasarkan Nilai Akhir.
+ *
+ * Disediakan dua varian untuk masing-masing pendekatan:
+ * 1. Varian Cepat (*Fast*): Tanpa alokasi array trace agar pengukuran running time akurat.
+ * 2. Varian Trace (*Traced*): Mencatat setiap langkah (low, mid, high, nilaiMid) untuk visualisasi.
+ */
+
+(function (global) {
+  'use strict';
+
+  /**
+   * Binary Search Iteratif (Fast - untuk benchmark running time).
+   * Kompleksitas Waktu: Best O(1), Average O(log n), Worst O(log n)
+   * Kompleksitas Ruang: O(1)
+   *
+   * @param {Array<{nilaiAkhir: number}>} data - Array objek mahasiswa terurut menaik (ascending)
+   * @param {number} target - Nilai akhir yang dicari
+   * @returns {number} Indeks ditemukan atau -1 jika tidak ditemukan
+   */
+  function binarySearchIterativeFast(data, target) {
+    let low = 0;
+    let high = data.length - 1;
+
+    while (low <= high) {
+      const mid = (low + high) >>> 1;
+      const midVal = data[mid].nilaiAkhir;
+
+      if (midVal === target) {
+        return mid;
+      }
+      if (midVal < target) {
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * Binary Search Rekursif (Fast - untuk benchmark running time).
+   * Kompleksitas Waktu: Best O(1), Average O(log n), Worst O(log n)
+   * Kompleksitas Ruang: O(log n) karena call stack rekursi
+   *
+   * @param {Array<{nilaiAkhir: number}>} data - Array objek mahasiswa terurut menaik (ascending)
+   * @param {number} target - Nilai akhir yang dicari
+   * @param {number} low - Batas bawah indeks
+   * @param {number} high - Batas atas indeks
+   * @returns {number} Indeks ditemukan atau -1 jika tidak ditemukan
+   */
+  function binarySearchRecursiveFast(data, target, low, high) {
+    if (low > high) {
+      return -1;
+    }
+
+    const mid = (low + high) >>> 1;
+    const midVal = data[mid].nilaiAkhir;
+
+    if (midVal === target) {
+      return mid;
+    }
+    if (midVal < target) {
+      return binarySearchRecursiveFast(data, target, mid + 1, high);
+    }
+    return binarySearchRecursiveFast(data, target, low, mid - 1);
+  }
+
+  /**
+   * Binary Search Iteratif dengan pencatatan langkah (trace) untuk visualisasi & perhitungan operasi.
+   */
+  function binarySearchIterativeTraced(data, target) {
+    let low = 0;
+    let high = data.length - 1;
+    let comparisons = 0;
+    const steps = [];
+
+    while (low <= high) {
+      const mid = (low + high) >>> 1;
+      const midRecord = data[mid];
+      const midVal = midRecord.nilaiAkhir;
+      comparisons += 1;
+
+      let decision;
+      if (midVal === target) {
+        decision = 'MATCH';
+      } else if (midVal < target) {
+        decision = 'GO_RIGHT';
+      } else {
+        decision = 'GO_LEFT';
+      }
+
+      steps.push({
+        stepNumber: steps.length + 1,
+        low,
+        mid,
+        high,
+        midValue: midVal,
+        midName: midRecord.nama,
+        midNim: midRecord.nim,
+        decision,
+        depth: 1
+      });
+
+      if (decision === 'MATCH') {
+        return {
+          found: true,
+          index: mid,
+          comparisons,
+          maxDepth: 1,
+          steps
+        };
+      }
+      if (decision === 'GO_RIGHT') {
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+
+    return {
+      found: false,
+      index: -1,
+      comparisons,
+      maxDepth: 1,
+      steps
+    };
+  }
+
+  /**
+   * Binary Search Rekursif dengan pencatatan langkah (trace) dan kedalaman call stack.
+   */
+  function binarySearchRecursiveTraced(data, target) {
+    const steps = [];
+    let comparisons = 0;
+    let maxDepth = 0;
+
+    function recurse(low, high, depth) {
+      if (depth > maxDepth) {
+        maxDepth = depth;
+      }
+      if (low > high) {
+        return -1;
+      }
+
+      const mid = (low + high) >>> 1;
+      const midRecord = data[mid];
+      const midVal = midRecord.nilaiAkhir;
+      comparisons += 1;
+
+      let decision;
+      if (midVal === target) {
+        decision = 'MATCH';
+      } else if (midVal < target) {
+        decision = 'GO_RIGHT';
+      } else {
+        decision = 'GO_LEFT';
+      }
+
+      steps.push({
+        stepNumber: steps.length + 1,
+        low,
+        mid,
+        high,
+        midValue: midVal,
+        midName: midRecord.nama,
+        midNim: midRecord.nim,
+        decision,
+        depth
+      });
+
+      if (decision === 'MATCH') {
+        return mid;
+      }
+      if (decision === 'GO_RIGHT') {
+        return recurse(mid + 1, high, depth + 1);
+      }
+      return recurse(low, mid - 1, depth + 1);
+    }
+
+    const index = data.length > 0 ? recurse(0, data.length - 1, 1) : -1;
+
+    return {
+      found: index !== -1,
+      index,
+      comparisons,
+      maxDepth,
+      steps
+    };
+  }
+
+  /**
+   * Mengumpulkan semua mahasiswa di sekitar indeks hasil binary search jika terdapat nilai akhir yang identik.
+   */
+  function collectMatchingRecords(data, foundIndex) {
+    if (foundIndex < 0 || foundIndex >= data.length) {
+      return [];
+    }
+    const targetVal = data[foundIndex].nilaiAkhir;
+    let left = foundIndex;
+    let right = foundIndex;
+
+    while (left - 1 >= 0 && data[left - 1].nilaiAkhir === targetVal) {
+      left -= 1;
+    }
+    while (right + 1 < data.length && data[right + 1].nilaiAkhir === targetVal) {
+      right += 1;
+    }
+
+    return data.slice(left, right + 1).map((record, offset) => ({
+      ...record,
+      index: left + offset
+    }));
+  }
+
+  global.BinarySearchAlgorithms = {
+    binarySearchIterativeFast,
+    binarySearchRecursiveFast,
+    binarySearchIterativeTraced,
+    binarySearchRecursiveTraced,
+    collectMatchingRecords
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+/**
+ * Dataset Real: Students Performance in Exams (Kaggle: spscientist/students-performance-in-exams)
+ * 1.000 baris asli beserta parser CSV opsional & ekspansi deterministik untuk uji n > 1.000.
+ */
+
+(function (global) {
+  'use strict';
+
+  const GENDERS = ['female', 'male'];
+  const RACES = ['group A', 'group B', 'group C', 'group D', 'group E'];
+  const PARENTS = ['some high school', 'high school', 'some college', "associate's degree", "bachelor's degree", "master's degree"];
+  const LUNCHES = ['standard', 'free/reduced'];
+  const PREPS = ['none', 'completed'];
+
+  // [genderIdx, raceIdx, parentEduIdx, lunchIdx, prepIdx, math, reading, writing]
+  const KAGGLE_TUPLES = [
+    [0,1,4,0,0,72,72,74],[0,2,2,0,1,69,90,88],[0,1,5,0,0,90,95,93],[1,0,3,1,0,47,57,44],[1,2,2,0,0,76,78,75],[0,1,3,0,0,71,83,78],[0,1,2,0,1,88,95,92],[1,1,2,1,0,40,43,39],[1,3,1,1,1,64,64,67],[0,1,1,1,0,38,60,50],
+    [1,2,3,0,0,58,54,52],[1,3,3,0,0,40,52,43],[0,1,1,0,0,65,81,73],[1,0,2,0,1,78,72,70],[0,0,5,0,0,50,53,58],[0,2,0,0,0,69,75,78],[1,2,1,0,0,88,89,86],[0,1,0,1,0,18,32,28],[1,2,5,1,1,46,42,46],[0,2,3,1,0,54,58,61],
+    [1,3,1,0,0,66,69,63],[0,1,2,1,1,65,75,70],[1,3,2,0,0,44,54,53],[0,2,0,0,0,69,73,73],[1,3,4,1,1,74,71,80],[1,0,5,1,0,73,74,72],[1,1,2,0,0,69,54,55],[0,2,4,0,0,67,69,75],[1,2,1,0,0,70,70,65],[0,3,5,0,0,62,70,75],
+    [0,3,2,0,0,69,74,74],[0,1,2,0,0,63,65,61],[0,4,5,1,0,56,72,65],[1,3,2,0,0,40,42,38],[1,4,2,0,0,97,87,82],[1,4,3,0,1,81,81,79],[0,3,3,0,0,74,81,83],[0,3,0,1,0,50,64,59],[0,3,3,1,1,75,90,88],[1,1,3,1,0,57,56,57],
+    [1,2,3,1,0,55,61,54],[0,2,3,0,0,58,73,68],[0,1,3,0,0,53,58,65],[1,1,2,1,1,59,65,66],[0,4,3,1,0,50,56,54],[1,1,3,0,0,65,54,57],[0,0,3,0,1,55,65,62],[0,2,1,0,0,66,71,76],[0,3,3,1,1,57,74,76],[1,2,1,0,1,82,84,82],
+    [1,4,2,0,0,53,55,48],[1,4,3,1,1,77,69,68],[1,2,2,0,0,53,44,42],[1,3,1,0,0,88,78,75],[0,2,0,1,1,71,84,87],[0,2,1,1,0,33,41,43],[0,4,3,0,1,82,85,86],[1,3,3,0,0,52,55,49],[1,3,2,0,1,58,59,58],[0,2,0,1,0,0,17,10],
+    [1,4,4,1,1,79,74,72],[1,0,0,1,0,39,39,34],[1,0,3,1,0,62,61,55],[0,2,3,0,0,69,80,71],[0,3,0,0,0,59,58,59],[1,1,0,0,0,67,64,61],[1,3,0,1,0,45,37,37],[0,2,2,0,0,60,72,74],[1,1,3,1,0,61,58,56],[0,2,3,0,0,39,64,57],
+    [0,3,2,1,1,58,63,73],[1,3,2,0,1,63,55,63],[0,0,3,1,0,41,51,48],[1,2,0,1,0,61,57,56],[1,2,0,0,0,49,49,41],[1,1,3,1,0,44,41,38],[1,4,0,0,0,30,26,22],[1,0,4,0,1,80,78,81],[0,3,0,0,1,61,74,72],[0,4,5,0,0,62,68,68],
+    [0,1,3,0,0,47,49,50],[1,1,1,1,0,49,45,45],[1,0,2,1,1,50,47,54],[1,4,3,0,0,72,64,63],[1,3,1,1,0,42,39,34],[0,2,2,0,0,73,80,82],[0,2,2,1,0,76,83,88],[0,3,3,0,0,71,71,74],[0,0,2,0,0,58,70,67],[0,3,0,0,0,73,86,82],
+    [0,2,4,0,0,65,72,74],[1,2,1,1,0,27,34,36],[1,2,1,0,0,71,79,71],[1,2,3,1,1,43,45,50],[0,1,2,0,0,79,86,92],[1,2,3,1,1,78,81,82],[1,1,0,0,1,65,66,62],[0,4,2,0,1,63,72,70],[0,3,2,1,0,58,67,62],[0,3,4,0,0,65,67,62],
+    [1,1,2,0,0,79,67,67],[1,3,4,0,1,68,74,74],[0,3,3,0,0,85,91,89],[1,1,1,0,1,60,44,47],[1,2,2,0,1,98,86,90],[0,2,2,0,0,58,67,72],[0,3,5,0,0,87,100,100],[1,4,3,0,1,66,63,64],[0,1,3,1,0,52,76,70],[0,1,0,0,0,70,64,72],
+    [0,3,3,1,1,77,89,98],[1,2,1,0,0,62,55,49],[1,0,3,0,0,54,53,47],[0,3,2,0,0,51,58,54],[0,4,4,0,1,99,100,100],[1,2,1,0,0,84,77,74],[0,1,4,1,0,75,85,82],[0,3,4,0,0,78,82,79],[0,3,0,0,0,51,63,61],[0,2,2,0,0,55,69,65],
+    [0,2,4,0,1,79,92,89],[1,1,3,0,1,91,89,92],[0,2,2,0,1,88,93,93],[1,3,1,1,0,63,57,56],[1,4,2,0,0,83,80,73],[0,1,1,0,0,87,95,86],[1,1,0,0,0,72,68,67],[1,3,2,0,1,65,77,74],[1,3,5,0,0,82,82,74],[0,0,4,0,0,51,49,51],
+    [1,3,5,0,0,89,84,82],[1,2,0,1,1,53,37,40],[1,4,2,1,1,87,74,70],[0,2,2,0,1,75,81,84],[1,3,4,1,1,74,79,75],[1,2,4,0,0,58,55,48],[1,1,0,0,1,51,54,41],[1,4,1,0,0,70,55,56],[0,2,3,0,0,59,66,67],[1,3,2,0,1,71,61,69],
+    [0,3,0,0,0,76,72,71],[0,2,2,1,0,59,62,64],[0,4,2,1,1,42,55,54],[1,0,1,0,0,57,43,47],[1,3,2,0,0,88,73,78],[0,2,2,1,0,22,39,33],[1,1,0,0,0,88,84,75],[1,2,3,1,0,73,68,66],[0,3,4,0,1,68,75,81],[1,4,3,1,1,100,100,93],
+    [1,0,0,0,1,62,67,69],[1,0,4,0,0,77,67,68],[0,1,3,0,1,59,70,66],[1,3,4,0,0,54,49,47],[1,3,0,0,0,62,67,61],[0,2,2,0,1,70,89,88],[0,4,1,1,1,66,74,78],[1,1,2,1,0,60,60,60],[0,1,3,0,1,61,86,87],[1,3,3,1,0,66,62,64],
+    [1,1,3,1,1,82,78,74],[0,4,2,1,1,75,88,85],[1,1,5,1,0,49,53,52],[1,2,1,0,0,52,53,49],[0,4,5,0,0,81,92,91],[0,2,4,0,1,96,100,100],[1,2,1,1,1,53,51,51],[0,1,5,1,1,58,76,78],[0,1,1,0,1,68,83,78],[0,2,2,1,1,67,75,70],
+    [1,0,1,0,1,72,73,74],[1,4,0,0,0,94,88,78],[0,3,2,0,0,79,86,81],[0,2,3,0,0,63,67,70],[0,2,4,1,1,43,51,54],[0,2,5,0,1,81,91,87],[0,1,1,1,1,46,54,58],[0,2,3,0,1,71,77,77],[0,1,5,1,1,52,70,62],[0,3,0,0,1,97,100,100],
+    [1,2,5,1,1,62,68,75],[0,2,2,1,0,46,64,66],[0,4,1,0,0,50,50,47],[0,3,3,0,0,65,69,70],[1,2,0,1,1,45,52,49],[1,2,3,1,1,65,67,65],[1,4,1,0,0,80,76,65],[1,3,0,0,1,62,66,68],[1,1,0,1,0,48,52,45],[0,2,4,0,0,77,88,87],
+    [0,4,3,0,0,66,65,69],[1,3,2,0,1,76,83,79],[0,1,0,0,0,62,64,66],[1,3,2,0,1,77,62,62],[0,2,5,0,1,69,84,85],[1,3,3,0,0,61,55,52],[1,2,0,1,1,59,69,65],[1,4,1,1,0,55,56,51],[0,1,2,1,0,45,53,55],[0,1,4,1,0,78,79,76],
+    [0,2,3,0,1,67,84,86],[0,3,2,1,0,65,81,77],[1,2,3,0,0,69,77,69],[0,1,3,0,0,57,69,68],[1,2,2,0,0,59,41,42],[1,3,0,0,1,74,71,78],[1,4,4,0,0,82,62,62],[1,4,1,0,1,81,80,76],[0,1,2,1,0,74,81,76],[0,1,2,1,0,58,61,66],
+    [1,3,0,1,1,80,79,79],[1,2,2,1,0,35,28,27],[0,2,1,1,0,42,62,60],[1,2,3,1,1,60,51,56],[1,4,1,0,1,87,91,81],[1,1,0,0,1,84,83,75],[0,4,3,1,1,83,86,88],[0,2,1,1,0,34,42,39],[1,1,1,1,0,66,77,70],[1,1,0,0,1,61,56,56],
+    [0,3,1,0,1,56,68,74],[1,1,3,0,0,87,85,73],[0,2,0,1,0,55,65,62],[1,3,0,0,0,86,80,75],[0,1,3,0,1,52,66,73],[0,4,5,1,0,45,56,54],[0,2,2,0,0,72,72,71],[1,3,1,0,0,57,50,54],[1,0,0,1,0,68,72,64],[0,2,2,0,1,88,95,94],
+    [1,3,2,0,0,76,64,66],[1,2,3,0,0,46,43,42],[0,1,4,0,0,67,86,83],[1,4,0,0,0,92,87,78],[1,2,4,0,1,83,82,84],[1,3,3,0,0,80,75,77],[1,3,4,1,0,63,66,67],[0,3,0,0,1,64,60,74],[1,1,2,0,0,54,52,51],[1,2,3,0,0,84,80,80],
+    [1,3,1,1,1,73,68,66],[0,4,4,0,0,80,83,83],[0,3,1,0,0,56,52,55],[1,4,2,0,0,59,51,43],[1,3,0,0,0,75,74,69],[1,2,3,0,0,85,76,71],[1,4,3,0,0,89,76,74],[0,1,1,0,1,58,70,68],[0,1,1,0,0,65,64,62],[1,2,1,0,0,68,60,53],
+    [1,0,0,0,1,47,49,49],[0,3,2,1,0,71,83,83],[0,1,0,0,1,60,70,70],[1,3,5,0,0,80,80,72],[1,3,1,0,0,54,52,52],[0,4,2,0,0,62,73,70],[0,2,3,1,0,64,73,68],[1,2,3,0,1,78,77,77],[0,1,2,0,0,70,75,78],[0,2,5,1,1,65,81,81],
+    [0,2,0,1,1,64,79,77],[1,2,2,0,1,79,79,78],[0,2,0,1,0,44,50,51],[0,4,1,0,0,99,93,90],[1,3,1,0,0,76,73,68],[1,3,0,1,0,59,42,41],[0,2,4,0,0,63,75,81],[0,3,1,0,0,69,72,77],[0,3,3,0,1,88,92,95],[0,4,2,1,0,71,76,70],
+    [1,2,4,0,0,69,63,61],[1,2,2,0,0,58,49,42],[0,3,3,1,0,47,53,58],[0,3,2,0,0,65,70,71],[1,1,2,0,1,88,85,76],[1,2,4,0,0,83,78,73],[0,2,0,0,1,85,92,93],[0,4,1,0,1,59,63,75],[0,2,0,1,0,65,86,80],[1,1,4,1,0,73,56,57],
+    [1,3,1,0,0,53,52,42],[1,3,1,0,0,45,48,46],[0,3,4,1,0,73,79,84],[0,3,2,1,1,70,78,78],[0,1,0,0,0,37,46,46],[1,1,3,0,1,81,82,82],[1,4,3,0,1,97,82,88],[0,1,0,0,0,67,89,82],[1,1,4,1,0,88,75,76],[1,4,0,0,1,77,76,77],
+    [1,2,3,0,0,76,70,68],[1,3,0,0,0,86,73,70],[1,2,0,0,1,63,60,57],[0,4,4,0,0,65,73,75],[1,3,1,1,1,78,77,80],[1,1,3,1,0,67,62,60],[1,0,0,0,1,46,41,43],[1,4,3,0,1,71,74,68],[1,2,1,1,1,40,46,50],[1,3,3,1,0,90,87,75],
+    [1,0,2,1,1,81,78,81],[1,3,0,1,0,56,54,52],[0,2,3,0,1,67,84,81],[1,1,3,0,0,80,76,64],[0,2,3,0,1,74,75,83],[1,0,2,0,0,69,67,69],[1,4,2,0,1,99,87,81],[1,2,0,0,0,51,52,44],[0,1,3,1,0,53,71,67],[0,3,1,1,0,49,57,52],
+    [0,1,3,0,0,73,76,80],[1,1,4,0,0,66,60,57],[1,3,4,0,1,67,61,68],[0,2,3,1,1,68,67,69],[0,2,4,0,1,59,64,75],[1,2,1,0,0,71,66,65],[0,3,5,0,1,77,82,91],[1,2,3,0,0,83,72,78],[1,1,4,0,0,63,71,69],[0,3,3,1,0,56,65,63],
+    [0,2,1,1,1,67,79,84],[0,4,1,0,0,75,86,79],[0,2,2,0,0,71,81,80],[0,2,0,1,0,43,53,53],[0,2,1,1,0,41,46,43],[0,2,2,0,0,82,90,94],[1,2,2,0,0,61,61,62],[1,0,2,1,0,28,23,19],[1,2,3,0,1,82,75,77],[0,1,0,0,0,41,55,51],
+    [1,2,1,0,0,71,60,61],[1,2,3,0,0,47,37,35],[1,4,3,0,1,62,56,53],[1,1,3,0,0,90,78,81],[0,2,4,0,0,83,93,95],[0,1,2,1,0,61,68,66],[1,3,0,0,1,76,70,69],[1,2,3,0,0,49,51,43],[0,1,0,1,0,24,38,27],[0,3,0,1,1,35,55,60],
+    [1,2,1,1,0,58,61,52],[0,2,1,0,0,61,73,63],[0,1,1,0,1,69,76,74],[1,3,3,0,1,67,72,67],[1,3,2,0,0,79,73,67],[0,2,1,0,0,72,80,75],[1,1,2,0,0,62,61,57],[0,2,4,0,1,77,94,95],[1,3,1,1,0,75,74,66],[1,4,3,0,0,87,74,76],
+    [0,1,4,0,0,52,65,69],[1,4,2,0,0,66,57,52],[0,2,2,0,1,63,78,80],[0,2,3,0,0,46,58,57],[0,2,2,0,0,59,71,70],[0,1,4,0,0,61,72,70],[1,0,3,0,0,63,61,61],[0,2,2,1,1,42,66,69],[1,3,2,1,0,59,62,61],[0,3,2,0,0,80,90,89],
+    [0,1,1,0,0,58,62,59],[1,1,0,0,1,85,84,78],[0,2,2,0,0,52,58,58],[0,3,0,1,0,27,34,32],[1,2,2,0,0,59,60,58],[1,0,4,1,1,49,58,60],[1,2,1,0,1,69,58,53],[1,2,4,1,0,61,66,61],[0,0,0,1,0,44,64,58],[0,3,0,0,0,73,84,85],
+    [1,4,2,0,0,84,77,71],[0,2,2,1,1,45,73,70],[1,3,0,0,0,74,74,72],[0,3,2,0,1,82,97,96],[0,3,4,0,0,59,70,73],[1,4,3,1,0,46,43,41],[0,3,0,0,0,80,90,82],[0,3,5,1,1,85,95,100],[0,0,0,0,0,71,83,77],[1,0,4,0,0,66,64,62],
+    [0,1,3,0,0,80,86,83],[1,2,3,0,1,87,100,95],[1,2,5,1,0,79,81,71],[0,4,0,1,0,38,49,45],[0,0,0,1,0,38,43,43],[0,4,2,0,0,67,76,75],[0,4,4,0,0,64,73,70],[0,2,3,1,0,57,78,67],[0,3,1,0,0,62,64,64],[1,3,5,0,0,73,70,75],
+    [1,4,0,1,1,73,67,59],[0,3,2,0,0,77,68,77],[1,4,2,0,0,76,67,67],[1,2,3,0,1,57,54,56],[0,2,0,0,1,65,74,77],[1,0,1,1,0,48,45,41],[0,1,1,1,0,50,67,63],[0,2,3,0,0,85,89,95],[1,1,0,0,0,74,63,57],[1,3,0,0,0,60,59,54],
+    [0,2,0,0,1,59,54,67],[1,0,2,0,0,53,43,43],[0,0,2,1,0,49,65,55],[0,3,1,0,1,88,99,100],[0,2,1,0,0,54,59,62],[0,2,0,0,0,63,73,68],[1,1,3,0,1,65,65,63],[0,1,3,0,0,82,80,77],[0,3,1,1,1,52,57,56],[1,3,3,0,1,87,84,85],
+    [0,3,5,0,1,70,71,74],[1,4,2,0,1,84,83,78],[1,3,3,0,0,71,66,60],[1,1,0,0,1,63,67,67],[0,2,4,1,1,51,72,79],[1,4,1,0,0,84,73,69],[1,2,4,0,1,71,74,68],[1,2,3,0,0,74,73,67],[1,3,2,0,0,68,59,62],[1,4,1,1,1,57,56,54],
+    [0,2,3,1,1,82,93,93],[0,3,1,0,1,57,58,64],[0,3,5,1,1,47,58,67],[0,0,0,0,1,59,85,80],[1,1,2,1,0,41,39,34],[0,2,2,1,0,62,67,62],[1,2,4,0,0,86,83,86],[1,2,0,1,0,69,71,65],[1,0,0,1,0,65,59,53],[1,2,0,1,0,68,63,54],
+    [1,2,3,1,0,64,66,59],[0,2,1,0,0,61,72,70],[1,2,1,0,0,61,56,55],[0,0,0,1,0,47,59,50],[1,2,0,0,0,73,66,66],[1,2,2,1,1,50,48,53],[1,3,3,0,0,75,68,64],[1,3,3,1,0,75,66,73],[1,2,1,0,0,70,56,51],[1,3,0,0,1,89,88,82],
+    [0,2,2,0,1,67,81,79],[0,3,1,0,0,78,81,80],[0,0,0,1,0,59,73,69],[0,1,3,0,0,73,83,76],[1,0,0,1,0,79,82,73],[0,2,0,0,1,67,74,77],[1,3,2,1,0,69,66,60],[1,2,1,0,1,86,81,80],[1,1,1,0,0,47,46,42],[1,1,3,0,0,81,73,72],
+    [0,2,2,1,1,64,85,85],[0,4,2,0,0,100,92,97],[0,2,3,1,0,65,77,74],[1,2,2,1,0,65,58,49],[0,2,3,1,0,53,61,62],[1,2,4,1,0,37,56,47],[0,3,4,0,0,79,89,89],[1,3,3,1,0,53,54,48],[0,4,4,0,0,100,100,100],[1,1,1,0,1,72,65,68],
+    [1,2,4,1,0,53,58,55],[1,1,2,1,0,54,54,45],[0,4,2,0,0,71,70,76],[0,2,2,1,0,77,90,91],[1,0,4,0,1,75,58,62],[0,2,2,0,0,84,87,91],[0,3,3,1,0,26,31,38],[1,0,1,1,1,72,67,65],[0,0,1,1,1,77,88,85],[1,2,2,0,0,91,74,76],
+    [0,2,3,0,1,83,85,90],[0,2,1,0,0,63,69,74],[0,2,3,0,1,68,86,84],[0,3,0,0,0,59,67,61],[0,1,3,0,1,90,90,91],[0,3,4,0,1,71,76,83],[1,4,4,0,1,76,62,66],[1,3,3,0,0,80,68,72],[0,3,5,0,0,55,64,70],[1,4,3,0,0,76,71,67],
+    [1,1,1,0,1,73,71,68],[0,3,3,1,0,52,59,56],[1,2,2,1,0,68,68,61],[1,0,1,0,0,59,52,46],[0,1,3,0,0,49,52,54],[1,2,1,0,0,70,74,71],[1,3,2,1,0,61,47,56],[0,2,3,1,0,60,75,74],[1,1,0,0,1,64,53,57],[1,0,3,1,1,79,82,82],
+    [0,0,3,1,0,65,85,76],[0,2,3,0,0,64,64,70],[0,2,2,0,0,83,83,90],[0,2,4,0,0,81,88,90],[0,1,1,0,0,54,64,68],[1,3,1,0,1,68,64,66],[0,2,2,0,0,54,48,52],[0,3,2,1,1,59,78,76],[0,1,0,0,0,66,69,68],[1,4,2,0,0,76,71,72],
+    [0,3,5,0,0,74,79,82],[0,1,3,0,1,94,87,92],[1,2,2,1,0,63,61,54],[0,4,3,0,1,95,89,92],[0,3,5,1,0,40,59,54],[0,1,0,0,0,82,82,80],[1,0,1,0,0,68,70,66],[1,1,4,1,0,55,59,54],[1,2,5,0,0,79,78,77],[0,2,4,0,0,86,92,87],
+    [1,3,2,0,0,76,71,73],[1,0,0,0,0,64,50,43],[1,3,0,1,0,62,49,52],[0,1,0,0,1,54,61,62],[0,1,5,1,1,77,97,94],[0,2,0,0,1,76,87,85],[0,3,2,0,0,74,89,84],[0,4,2,0,1,66,74,73],[0,3,0,0,1,66,78,78],[0,1,1,1,1,67,78,79],
+    [1,3,2,0,0,71,49,52],[0,2,3,0,0,91,86,84],[1,3,4,0,0,69,58,57],[1,2,5,1,0,54,59,50],[1,2,1,0,1,53,52,49],[1,4,2,0,0,68,60,59],[1,2,0,1,1,56,61,60],[0,2,1,1,0,36,53,43],[0,3,4,1,0,29,41,47],[0,2,3,0,0,62,74,70],
+    [0,2,3,0,1,68,67,73],[0,2,0,0,0,47,54,53],[1,4,3,0,1,62,61,58],[0,4,3,0,1,79,88,94],[1,1,1,0,1,73,69,68],[0,2,4,1,1,66,83,83],[1,2,3,0,1,51,60,58],[0,3,1,0,0,51,66,62],[1,4,4,0,1,85,66,71],[1,0,3,0,1,97,92,86],
+    [1,2,1,0,1,75,69,68],[1,3,3,1,1,79,82,80],[0,2,3,0,0,81,77,79],[0,3,3,0,0,82,95,89],[0,3,5,0,0,64,63,66],[1,4,0,1,1,78,83,80],[0,0,0,0,1,92,100,97],[1,2,1,0,1,72,67,64],[0,2,1,1,0,62,67,64],[1,2,5,0,0,79,72,69],
+    [1,2,0,1,0,79,76,65],[1,1,4,1,1,87,90,88],[0,1,3,0,0,40,48,50],[1,3,2,1,0,77,62,64],[1,4,3,0,0,53,45,40],[0,2,2,1,0,32,39,33],[0,2,3,0,1,55,72,79],[1,2,5,1,0,61,67,66],[0,1,3,1,0,53,70,70],[1,3,0,0,0,73,66,62],
+    [0,3,2,0,1,74,75,79],[0,2,2,0,0,63,74,74],[1,2,4,0,1,96,90,92],[0,3,2,1,1,63,80,80],[1,1,4,1,0,48,51,46],[1,1,3,0,0,48,43,45],[0,4,4,1,1,92,100,100],[0,3,5,1,1,61,71,78],[1,1,1,1,0,63,48,47],[1,3,4,1,0,68,68,67],
+    [1,1,2,0,1,71,75,70],[1,0,4,0,0,91,96,92],[0,2,2,0,0,53,62,56],[0,2,1,1,1,50,66,64],[0,4,1,0,0,74,81,71],[1,0,3,1,1,40,55,53],[1,0,2,0,1,61,51,52],[0,1,1,0,0,81,91,89],[0,1,2,1,1,48,56,58],[0,3,5,0,0,53,61,68],
+    [0,3,0,0,0,81,97,96],[0,4,0,0,0,77,79,80],[0,3,4,1,0,63,73,78],[0,3,3,0,1,73,75,80],[0,3,2,0,0,69,77,77],[0,2,3,0,0,65,76,76],[0,0,1,0,0,55,73,73],[0,2,4,1,0,44,63,62],[0,2,2,0,0,54,64,65],[0,0,0,0,0,48,66,65],
+    [1,2,2,1,0,58,57,54],[1,0,0,0,0,71,62,50],[1,4,4,0,0,68,68,64],[0,4,1,0,0,74,76,73],[0,2,4,0,1,92,100,99],[0,2,4,0,1,56,79,72],[1,1,1,1,0,30,24,15],[1,0,0,0,0,53,54,48],[0,3,1,0,0,69,77,73],[0,3,0,0,0,65,82,81],
+    [0,3,5,0,0,54,60,63],[0,2,1,0,0,29,29,30],[0,4,2,0,0,76,78,80],[1,3,1,1,0,60,57,51],[1,3,5,1,1,84,89,90],[1,2,0,0,0,75,72,62],[0,2,3,0,0,85,84,82],[0,2,5,1,0,40,58,54],[0,4,2,0,0,61,64,62],[0,1,3,0,0,58,63,65],
+    [1,3,2,1,1,69,60,63],[0,2,2,0,0,58,59,66],[1,2,4,0,1,94,90,91],[0,2,3,0,0,65,77,74],[0,0,3,0,0,82,93,93],[0,2,1,0,0,60,68,72],[0,4,4,0,0,37,45,38],[1,3,4,0,0,88,78,83],[1,3,5,0,0,95,81,84],[1,2,3,1,1,65,73,68],
+    [0,2,1,1,0,35,61,54],[1,1,4,1,0,62,63,56],[1,2,1,1,1,58,51,52],[1,0,2,0,1,100,96,86],[0,4,4,1,0,61,58,62],[1,3,2,0,1,100,97,99],[1,1,3,1,1,69,70,63],[1,3,3,0,0,61,48,46],[1,3,2,1,0,49,57,46],[0,2,0,0,1,44,51,55],
+    [1,3,2,0,0,67,64,70],[1,1,1,0,0,79,60,65],[0,1,4,0,1,66,74,81],[0,2,1,0,0,75,88,85],[1,3,0,0,0,84,84,80],[1,0,1,0,0,71,74,64],[0,1,1,1,1,67,80,81],[0,3,0,0,1,80,92,88],[1,4,2,0,0,86,76,74],[0,3,3,0,0,76,74,73],
+    [1,3,1,0,0,41,52,51],[0,3,3,1,1,74,88,90],[0,1,0,1,0,72,81,79],[0,4,1,0,1,74,79,80],[1,1,1,0,0,70,65,60],[0,1,4,0,1,65,81,81],[0,3,3,0,0,59,70,65],[0,4,1,1,0,64,62,68],[0,1,1,0,0,50,53,55],[0,3,2,0,1,69,79,81],
+    [1,2,0,1,1,51,56,53],[0,0,1,0,1,68,80,76],[0,3,2,0,1,85,86,98],[0,0,3,0,1,65,70,74],[0,1,0,0,0,73,79,79],[0,1,2,0,0,62,67,67],[1,2,3,1,0,77,67,64],[1,3,0,0,0,69,66,61],[0,3,3,1,0,43,60,58],[1,3,3,0,0,90,87,85],
+    [1,2,2,1,0,74,77,73],[1,2,0,0,0,73,66,63],[0,3,2,1,0,55,71,69],[0,2,1,0,0,65,69,67],[1,3,3,0,0,80,63,63],[0,2,0,1,1,50,60,60],[0,2,2,1,1,63,73,71],[0,1,4,1,0,77,85,87],[1,2,2,0,0,73,74,61],[1,3,3,0,1,81,72,77],
+    [0,2,1,1,0,66,76,68],[1,3,3,1,0,52,57,50],[0,2,2,0,0,69,78,76],[0,2,3,0,1,65,84,84],[0,3,1,0,1,69,77,78],[0,1,2,0,1,50,64,66],[0,4,2,0,1,73,78,76],[0,2,0,0,1,70,82,76],[1,3,3,1,0,81,75,78],[1,3,2,1,0,63,61,60],
+    [0,3,1,0,0,67,72,74],[1,1,1,0,0,60,68,60],[1,1,1,0,0,62,55,54],[0,2,0,1,1,29,40,44],[1,1,2,0,1,62,66,68],[0,4,5,0,1,94,99,100],[1,4,2,0,1,85,75,68],[1,3,3,1,0,77,78,73],[1,0,1,1,0,53,58,44],[1,4,2,1,0,93,90,83],
+    [0,2,3,0,0,49,53,53],[0,4,3,1,0,73,76,78],[0,2,4,1,1,66,74,81],[0,3,3,0,0,77,77,73],[0,2,0,0,0,49,63,56],[0,3,2,1,0,79,89,86],[0,2,3,0,1,75,82,90],[0,0,4,0,0,59,72,70],[0,3,3,0,1,57,78,79],[1,2,1,1,0,66,66,59],
+    [0,4,4,0,1,79,81,82],[0,1,0,0,0,57,67,72],[1,0,4,0,1,87,84,87],[0,3,2,0,0,63,64,67],[0,1,0,1,1,59,63,64],[1,0,4,1,0,62,72,65],[1,3,1,0,0,46,34,36],[1,2,2,0,0,66,59,52],[1,3,1,0,0,89,87,79],[0,3,3,1,1,42,61,58],
+    [1,2,2,0,1,93,84,90],[0,4,0,0,1,80,85,85],[0,3,2,0,0,98,100,99],[1,3,5,0,0,81,81,84],[0,1,0,0,1,60,70,74],[0,1,3,1,1,76,94,87],[1,2,3,0,1,73,78,72],[0,2,3,0,1,96,96,99],[0,2,1,0,0,76,76,74],[1,4,3,1,1,91,73,80],
+    [0,2,2,1,0,62,72,70],[1,3,0,1,1,55,59,59],[0,1,0,1,1,74,90,88],[1,2,1,0,0,50,48,42],[1,1,2,0,0,47,43,41],[1,4,2,0,1,81,74,71],[0,4,3,0,1,65,75,77],[1,4,0,0,1,68,51,57],[0,3,1,1,0,73,92,84],[1,2,2,0,0,53,39,37],
+    [0,1,3,1,1,68,77,80],[1,0,0,1,0,55,46,43],[0,2,2,0,1,87,89,94],[1,3,0,0,0,55,47,44],[0,4,2,1,0,53,58,57],[1,2,5,0,0,67,57,59],[1,2,3,0,0,92,79,84],[0,1,2,1,1,53,66,73],[1,3,3,0,0,81,71,73],[1,2,1,1,0,61,60,55],
+    [1,3,4,0,0,80,73,72],[0,0,3,1,0,37,57,56],[0,2,1,0,0,81,84,82],[0,2,3,0,1,59,73,72],[1,1,2,1,0,55,55,47],[1,3,3,0,0,72,79,74],[1,3,1,0,0,69,75,71],[1,2,2,0,0,69,64,68],[0,2,4,1,0,50,60,59],[1,1,2,0,1,87,84,86],
+    [1,3,0,0,1,71,69,68],[1,4,2,0,0,68,72,65],[1,2,5,1,1,79,77,75],[0,2,0,0,1,77,90,85],[1,2,3,1,0,58,55,53],[0,4,3,0,0,84,95,92],[1,3,2,0,0,55,58,52],[1,4,4,1,1,70,68,72],[0,3,2,1,1,52,59,65],[1,1,2,0,1,69,77,77],
+    [0,2,1,1,0,53,72,64],[0,3,0,0,0,48,58,54],[1,3,0,0,1,78,81,86],[0,1,1,0,0,62,62,63],[1,3,2,0,0,60,63,59],[0,1,1,0,0,74,72,72],[0,2,1,0,1,58,75,77],[1,1,1,0,1,76,62,60],[0,3,0,0,0,68,71,75],[1,0,2,1,0,58,60,57],
+    [1,1,1,0,0,52,48,49],[1,3,4,0,0,75,73,74],[0,1,0,1,1,52,67,72],[0,2,4,1,0,62,78,79],[1,1,2,0,0,66,65,60],[0,1,0,1,0,49,58,55],[0,1,1,0,0,66,72,70],[0,2,2,1,0,35,44,43],[0,0,2,0,1,72,79,82],[1,4,3,0,1,94,85,82],
+    [0,3,3,1,0,46,56,57],[0,1,5,0,0,77,90,84],[0,1,1,1,1,76,85,82],[0,2,3,0,1,52,59,62],[1,2,4,0,1,91,81,79],[0,1,0,0,1,32,51,44],[0,4,0,1,0,72,79,77],[0,1,2,0,0,19,38,32],[1,2,3,1,0,68,65,61],[0,2,5,1,0,52,65,61],
+    [0,1,1,0,0,48,62,60],[0,3,2,1,0,60,66,70],[1,3,1,1,0,66,74,69],[1,4,0,0,1,89,84,77],[0,1,1,0,0,42,52,51],[0,4,3,1,1,57,68,73],[1,3,1,0,0,70,70,70],[0,4,3,1,0,70,84,81],[1,4,2,0,0,69,60,54],[0,2,3,0,0,52,55,57],
+    [1,2,0,0,1,67,73,68],[1,2,0,0,1,76,80,73],[0,4,3,0,0,87,94,95],[0,1,2,0,0,82,85,87],[0,2,2,0,0,73,76,78],[1,0,2,1,0,75,81,74],[0,3,2,1,0,64,74,75],[0,4,1,1,0,41,45,40],[1,2,1,0,0,90,75,69],[1,1,4,0,0,59,54,51],
+    [1,0,0,0,0,51,31,36],[1,0,1,1,0,45,47,49],[0,2,5,0,1,54,64,67],[1,4,0,0,1,87,84,76],[0,2,1,0,0,72,80,83],[1,1,0,0,1,94,86,87],[0,0,4,0,0,45,59,64],[1,3,4,1,1,61,70,76],[0,1,1,1,0,60,72,68],[0,2,0,0,0,77,91,88],
+    [0,0,0,0,1,85,90,92],[0,3,4,1,0,78,90,93],[1,4,2,1,1,49,52,51],[0,1,1,1,0,71,87,82],[0,2,0,1,0,48,58,52],[1,2,1,0,0,62,67,58],[0,2,3,1,1,56,68,70],[0,2,0,0,0,65,69,76],[0,3,0,1,1,69,86,81],[1,1,0,0,0,68,54,53],
+    [0,0,2,1,0,61,60,57],[0,2,4,1,1,74,86,89],[1,0,4,0,0,64,60,58],[0,1,1,0,1,77,82,89],[1,1,2,0,0,58,50,45],[0,2,1,0,1,60,64,74],[1,4,1,0,0,73,64,57],[0,0,1,0,1,75,82,79],[1,1,3,1,1,58,57,53],[0,2,3,0,0,66,77,73],
+    [0,3,1,1,0,39,52,46],[1,2,0,0,0,64,58,51],[0,1,1,1,1,23,44,36],[1,1,2,1,1,74,77,76],[0,3,0,1,1,40,65,64],[1,4,5,0,0,90,85,84],[1,2,5,0,1,91,85,85],[1,3,1,0,0,64,54,50],[0,2,1,0,0,59,72,68],[1,3,3,0,0,80,75,69],
+    [1,2,5,0,0,71,67,67],[0,0,1,0,0,61,68,63],[0,4,2,0,0,87,85,93],[1,4,0,0,0,82,67,61],[1,2,0,0,0,62,64,55],[0,1,4,0,0,97,97,96],[1,1,2,1,0,75,68,65],[0,2,4,0,0,65,79,81],[1,1,1,0,1,52,49,46],[1,2,3,1,0,87,73,72],
+    [0,2,3,0,0,53,62,53],[0,4,5,1,0,81,86,87],[1,3,4,1,1,39,42,38],[0,2,2,0,1,71,71,80],[1,2,3,0,0,97,93,91],[1,3,2,0,1,82,82,88],[1,2,1,1,0,59,53,52],[1,1,3,0,0,61,42,41],[1,4,3,1,1,78,74,72],[1,2,3,1,0,49,51,51],
+    [1,1,1,0,0,59,58,47],[0,2,2,0,1,70,72,76],[1,1,3,0,1,82,84,78],[1,4,3,1,0,90,90,82],[0,2,4,1,0,43,62,61],[1,2,2,1,0,80,64,66],[1,3,2,0,0,81,82,84],[1,2,0,0,0,57,61,54],[0,3,0,0,0,59,72,80],[0,3,3,0,0,64,76,74],
+    [1,2,4,0,1,63,64,66],[0,4,4,0,1,71,70,70],[0,1,1,1,0,64,73,71],[1,3,4,1,0,55,46,44],[0,4,3,0,0,51,51,54],[0,2,3,0,1,62,76,80],[0,4,3,0,1,93,100,95],[1,2,1,1,0,54,72,59],[0,3,2,1,0,69,65,74],[1,3,1,1,0,44,51,48],
+    [0,4,2,0,1,86,85,91],[0,4,3,0,0,85,92,85],[0,0,5,1,0,50,67,73],[1,3,0,0,1,88,74,75],[0,4,3,0,0,59,62,69],[0,4,0,1,0,32,34,38],[1,1,1,1,0,36,29,27],[0,1,0,1,1,63,78,79],[1,3,3,0,1,67,54,63],[0,3,0,0,1,65,78,82],
+    [1,3,5,0,0,85,84,89],[0,2,5,0,0,73,78,74],[0,0,1,1,1,34,48,41],[0,3,4,1,1,93,100,100],[0,3,0,1,0,67,84,84],[1,3,2,0,0,88,77,77],[1,1,1,0,0,57,48,51],[0,3,2,0,1,79,84,91],[0,2,4,1,0,67,75,72],[1,4,4,0,1,70,64,70],
+    [1,3,4,1,0,50,42,48],[0,0,2,0,0,69,84,82],[0,2,4,0,1,52,61,66],[0,2,4,1,1,47,62,66],[0,1,3,1,0,46,61,55],[0,4,2,0,0,68,70,66],[1,4,4,0,1,100,100,100],[0,2,1,0,0,44,61,52],[0,2,3,0,1,57,77,80],[1,1,2,0,1,91,96,91],
+    [1,3,1,1,0,69,70,67],[0,2,1,1,0,35,53,46],[1,3,1,0,0,72,66,66],[0,1,3,1,0,54,65,65],[1,3,1,1,0,74,70,69],[1,4,0,0,1,74,64,60],[1,4,3,1,0,64,56,52],[0,3,1,1,1,65,61,71],[1,4,3,1,1,46,43,44],[0,2,0,1,0,48,56,51],
+    [1,2,2,1,1,67,74,70],[1,3,2,1,0,62,57,62],[1,3,3,1,1,61,71,73],[1,2,4,1,1,70,75,74],[1,2,3,0,1,98,87,90],[1,3,2,1,0,70,63,58],[1,0,3,0,0,67,57,53],[0,4,1,1,0,57,58,57],[1,3,2,0,1,85,81,85],[1,3,0,0,1,77,68,69],
+    [1,2,5,1,1,72,66,72],[0,3,5,0,0,78,91,96],[1,2,1,0,0,81,66,64],[1,0,0,1,1,61,62,61],[0,1,1,0,0,58,68,61],[0,2,3,0,0,54,61,58],[1,1,1,0,0,82,82,80],[0,3,2,1,0,49,58,60],[1,1,0,1,1,49,50,52],[0,4,1,1,1,57,75,73],
+    [1,4,1,0,0,94,73,71],[0,3,2,0,1,75,77,83],[0,4,0,1,0,74,74,72],[1,2,1,0,1,58,52,54],[0,2,2,0,0,62,69,69],[1,4,3,0,0,72,57,62],[1,2,2,0,0,84,87,81],[0,3,5,0,0,92,100,100],[0,3,1,0,0,45,63,59],[1,2,1,0,0,75,81,71],
+    [0,0,2,0,0,56,58,64],[0,3,0,1,0,48,54,53],[0,4,3,0,0,100,100,100],[0,2,0,1,1,65,76,75],[1,3,2,0,0,72,57,58],[0,3,2,0,0,62,70,72],[1,0,0,0,1,66,68,64],[1,2,2,0,0,63,63,60],[0,4,3,0,0,68,76,67],[0,1,4,0,0,75,84,80],
+    [0,3,4,0,0,89,100,100],[1,2,0,0,1,78,72,69],[0,0,1,1,1,53,50,60],[0,3,2,1,0,49,65,61],[0,0,2,0,0,54,63,67],[0,2,2,0,1,64,82,77],[1,1,2,1,1,60,62,60],[1,2,3,0,0,62,65,58],[1,3,1,0,1,55,41,48],[0,2,3,0,0,91,95,94],
+    [0,1,1,1,0,8,24,23],[1,3,0,0,0,81,78,78],[1,1,0,0,1,79,85,86],[0,0,2,0,1,78,87,91],[0,2,0,0,0,74,75,82],[1,0,1,0,0,57,51,54],[0,2,3,0,0,40,59,51],[1,4,0,0,1,81,75,76],[0,0,0,1,0,44,45,45],[0,3,2,1,1,67,86,83],
+    [1,4,1,1,1,86,81,75],[0,1,0,0,1,65,82,78],[0,3,3,1,0,55,76,76],[0,3,4,1,0,62,72,74],[1,0,1,0,0,63,63,62],[0,4,5,0,1,88,99,95],[1,2,1,1,0,62,55,55],[0,2,1,1,1,59,71,65],[0,3,2,0,1,68,78,77],[0,3,2,1,0,77,86,86]
+  ];
+  function createRng(seed) {
+    let state = seed >>> 0;
+    return function nextRandom() {
+      state = (state + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function clamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
+  }
+
+  function determineGradeAndPerformance(score) {
+    if (score >= 85) return { grade: 'A', performa: 'Sangat Baik' };
+    if (score >= 75) return { grade: 'AB', performa: 'Baik Sekali' };
+    if (score >= 65) return { grade: 'B', performa: 'Baik' };
+    if (score >= 55) return { grade: 'BC', performa: 'Cukup Baik' };
+    if (score >= 45) return { grade: 'C', performa: 'Cukup' };
+    if (score >= 35) return { grade: 'D', performa: 'Kurang' };
+    return { grade: 'E', performa: 'Tidak Lulus' };
+  }
+
+  function getScoreByKey(rec, scoreKey) {
+    if (scoreKey === 'math') return rec.mathScore;
+    if (scoreKey === 'reading') return rec.readingScore;
+    if (scoreKey === 'writing') return rec.writingScore;
+    return rec.averageScore;
+  }
+
+  function buildRecordFromValues(rowIndex, gender, raceEthnicity, parentalEducation, lunch, testPrep, mathScore, readingScore, writingScore, source, scoreKey) {
+    const idNum = rowIndex + 1;
+    const id = `SP-${String(idNum).padStart(4, '0')}`;
+    const averageScore = Number(((mathScore + readingScore + writingScore) / 3).toFixed(2));
+    const baseRec = {
+      idNum,
+      id,
+      nim: id,
+      nama: `${gender === 'female' ? 'Siswi' : 'Siswa'} #${String(idNum).padStart(4, '0')}`,
+      gender,
+      raceEthnicity,
+      parentalEducation,
+      lunch,
+      testPrep,
+      mathScore,
+      readingScore,
+      writingScore,
+      averageScore,
+      source
+    };
+    const activeScore = getScoreByKey(baseRec, scoreKey || 'average');
+    const { grade, performa } = determineGradeAndPerformance(activeScore);
+    baseRec.nilaiAkhir = activeScore;
+    baseRec.grade = grade;
+    baseRec.performa = performa;
+    return baseRec;
+  }
+
+  function getKaggleBaseRecords(scoreKey) {
+    return KAGGLE_TUPLES.map((t, idx) =>
+      buildRecordFromValues(
+        idx,
+        GENDERS[t[0]],
+        RACES[t[1]],
+        PARENTS[t[2]],
+        LUNCHES[t[3]],
+        PREPS[t[4]],
+        t[5],
+        t[6],
+        t[7],
+        'Kaggle Real',
+        scoreKey || 'average'
+      )
+    );
+  }
+
+  function splitCsvLine(line) {
+    const out = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          cur += '"';
+          i += 1;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === ',' && !inQuotes) {
+        out.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  /**
+   * Mem-parsing file CSV StudentsPerformance.csv (Kaggle) atau CSV nilai serupa.
+   * Melempar Error deskriptif bila format/kolom numerik wajib tidak valid.
+   */
+  function parseKaggleCsv(csvText, scoreKey) {
+    if (typeof csvText !== 'string' || !csvText.trim()) {
+      throw new Error('Isi file CSV kosong.');
+    }
+    const cleanText = csvText.replace(/^\uFEFF/, '');
+    const rawLines = cleanText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    if (rawLines.length < 2) {
+      throw new Error('File CSV harus memiliki baris header dan minimal 1 baris data.');
+    }
+
+    const headers = splitCsvLine(rawLines[0]).map((h) => h.toLowerCase());
+    const idxGender = headers.indexOf('gender');
+    const idxRace = headers.indexOf('race/ethnicity');
+    const idxParent = headers.indexOf('parental level of education');
+    const idxLunch = headers.indexOf('lunch');
+    const idxPrep = headers.indexOf('test preparation course');
+    const idxMath = headers.indexOf('math score');
+    const idxReading = headers.indexOf('reading score');
+    const idxWriting = headers.indexOf('writing score');
+
+    if (idxMath === -1 || idxReading === -1 || idxWriting === -1) {
+      throw new Error('Header CSV tidak cocok. Wajib memiliki kolom: math score, reading score, writing score.');
+    }
+
+    const parsed = [];
+    for (let i = 1; i < rawLines.length; i++) {
+      const cols = splitCsvLine(rawLines[i]);
+      if (cols.length < 3) continue;
+      const math = Number(cols[idxMath]);
+      const reading = Number(cols[idxReading]);
+      const writing = Number(cols[idxWriting]);
+      if (!Number.isFinite(math) || !Number.isFinite(reading) || !Number.isFinite(writing)) {
+        throw new Error(`Baris ${i + 1} memiliki skor non-numerik yang tidak valid.`);
+      }
+      parsed.push(
+        buildRecordFromValues(
+          parsed.length,
+          idxGender >= 0 && cols[idxGender] ? cols[idxGender] : 'unknown',
+          idxRace >= 0 && cols[idxRace] ? cols[idxRace] : '-',
+          idxParent >= 0 && cols[idxParent] ? cols[idxParent] : '-',
+          idxLunch >= 0 && cols[idxLunch] ? cols[idxLunch] : '-',
+          idxPrep >= 0 && cols[idxPrep] ? cols[idxPrep] : '-',
+          clamp(math, 0, 100),
+          clamp(reading, 0, 100),
+          clamp(writing, 0, 100),
+          'CSV Unggahan',
+          scoreKey || 'average'
+        )
+      );
+    }
+
+    if (!parsed.length) {
+      throw new Error('Tidak ada baris data valid di file CSV.');
+    }
+    return parsed;
+  }
+
+  /**
+   * Menghasilkan dataset mahasiswa sebanyak `size` yang terurut menaik (ascending)
+   * berdasarkan `nilaiAkhir` dari dataset Kaggle Students Performance in Exams.
+   *
+   * - Untuk size <= base.length (1.000): memakai data asli Kaggle secara langsung.
+   * - Untuk size > base.length (maks 100.000): melakukan ekspansi deterministik berbasis
+   *   rekaman Kaggle asli agar uji kompleksitas O(log n) tetap konsisten.
+   */
+  function generateStudentDataset(size, options) {
+    const count = Math.max(1, Math.min(100000, Math.floor(size || 1000)));
+    const opts = options || {};
+    const scoreKey = opts.scoreKey || 'average';
+    const strictUnique = Boolean(opts.strictUnique);
+    const basePool = Array.isArray(opts.customRecords) && opts.customRecords.length
+      ? opts.customRecords
+      : getKaggleBaseRecords(scoreKey);
+
+    const records = new Array(count);
+
+    if (strictUnique) {
+      const rng = createRng(opts.seed || 20262027);
+      for (let i = 0; i < count; i++) {
+        const src = basePool[i % basePool.length];
+        const ratio = count === 1 ? 0.72 : i / (count - 1);
+        let nilaiAkhir = Number((9 + ratio * 91).toFixed(count > 9000 ? 4 : 2));
+        if (i > 0 && nilaiAkhir <= records[i - 1].nilaiAkhir) {
+          nilaiAkhir = Number((records[i - 1].nilaiAkhir + (count > 9000 ? 0.0001 : 0.01)).toFixed(4));
+        }
+        const m = clamp(Math.round(nilaiAkhir + (rng() * 4 - 2)), 0, 100);
+        const r = clamp(Math.round(nilaiAkhir + (rng() * 4 - 2)), 0, 100);
+        const w = clamp(Math.round(nilaiAkhir + (rng() * 4 - 2)), 0, 100);
+        const { grade, performa } = determineGradeAndPerformance(nilaiAkhir);
+        const idNum = i + 1;
+        const id = `SP-${String(idNum).padStart(4, '0')}`;
+        records[i] = {
+          idNum,
+          id,
+          nim: id,
+          nama: `${src.gender === 'female' ? 'Siswi' : 'Siswa'} #${String(idNum).padStart(4, '0')}`,
+          gender: src.gender,
+          raceEthnicity: src.raceEthnicity,
+          parentalEducation: src.parentalEducation,
+          lunch: src.lunch,
+          testPrep: src.testPrep,
+          mathScore: m,
+          readingScore: r,
+          writingScore: w,
+          averageScore: Number(((m + r + w) / 3).toFixed(2)),
+          nilaiAkhir,
+          grade,
+          performa,
+          source: i < basePool.length ? src.source : 'Ekspansi Kaggle'
+        };
+      }
+      return records;
+    }
+
+    const rng = createRng(opts.seed || 20262027);
+    for (let i = 0; i < count; i++) {
+      const src = basePool[i % basePool.length];
+      if (i < basePool.length) {
+        records[i] = buildRecordFromValues(
+          i,
+          src.gender,
+          src.raceEthnicity,
+          src.parentalEducation,
+          src.lunch,
+          src.testPrep,
+          src.mathScore,
+          src.readingScore,
+          src.writingScore,
+          src.source,
+          scoreKey
+        );
+      } else {
+        const deltaM = Math.round((rng() - 0.5) * 6);
+        const deltaR = Math.round((rng() - 0.5) * 6);
+        const deltaW = Math.round((rng() - 0.5) * 6);
+        records[i] = buildRecordFromValues(
+          i,
+          src.gender,
+          src.raceEthnicity,
+          src.parentalEducation,
+          src.lunch,
+          src.testPrep,
+          clamp(src.mathScore + deltaM, 0, 100),
+          clamp(src.readingScore + deltaR, 0, 100),
+          clamp(src.writingScore + deltaW, 0, 100),
+          'Ekspansi Kaggle',
+          scoreKey
+        );
+      }
+    }
+
+    records.sort((a, b) => a.nilaiAkhir - b.nilaiAkhir || a.idNum - b.idNum);
+    return records;
+  }
+
+  /**
+   * Dataset ringkas terurut untuk benchmark pengulangan kecepatan tinggi (O(log n)).
+   */
+  function generateBenchmarkDataset(size) {
+    const count = Math.max(1, Math.floor(size));
+    const records = new Array(count);
+    for (let i = 0; i < count; i++) {
+      const nilaiAkhir = Number((9 + ((i + 1) * (91 / (count + 1)))).toFixed(6));
+      records[i] = {
+        nim: `SP-${String(i + 1).padStart(6, '0')}`,
+        nama: `Siswa #${i + 1}`,
+        nilaiAkhir
+      };
+    }
+    return records;
+  }
+
+  global.StudentData = {
+    KAGGLE_BASE_COUNT: KAGGLE_TUPLES.length,
+    generateStudentDataset,
+    generateBenchmarkDataset,
+    getKaggleBaseRecords,
+    getScoreByKey,
+    parseKaggleCsv,
+    determineGradeAndPerformance,
+    createRng
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+/**
+ * Engine Benchmark Running Time & Analisis Operasi Binary Search (Iteratif vs Rekursif).
+ *
+ * Catatan Metodologi Pengukuran:
+ * Karena Binary Search ber kompleksitas O(log n), satu kali eksekusi hanya memakan waktu
+ * beberapa puluh hingga ratusan nanodetik (di bawah resolusi timer browser tunggal ~5-100 us).
+ * Oleh karena itu, benchmark menjalankan warmup + R pengulangan per ukuran masukan (n),
+ * lalu menghitung rata-rata waktu per eksekusi dalam nanodetik (ns) dan mikrodetik (us)
+ * sekaligus mencatat total waktu batch (ms) serta jumlah perbandingan aktual.
+ */
+
+(function (global) {
+  'use strict';
+
+  const ALGO = global.BinarySearchAlgorithms;
+  const DATA = global.StudentData;
+
+  const SCENARIO_LABELS = {
+    best: 'Best Case (Elemen Tengah)',
+    average: 'Average Case (Sampel Acak Terdistribusi)',
+    worst: 'Worst Case (Target Tidak Ditemukan)'
+  };
+
+  function yieldToUi() {
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  /**
+   * Membangun array target berukuran 256 untuk menjaga kondisi skenario identik
+   * sekaligus mencegah optimasi constant-folding oleh engine JIT.
+   */
+  function buildScenarioTargets(dataset, scenario) {
+    const n = dataset.length;
+    const targets = new Array(256);
+
+    if (scenario === 'best') {
+      const midIdx = (n - 1) >>> 1;
+      const midVal = dataset[midIdx].nilaiAkhir;
+      for (let i = 0; i < 256; i++) {
+        targets[i] = midVal;
+      }
+      return targets;
+    }
+
+    if (scenario === 'worst') {
+      const maxVal = dataset[n - 1].nilaiAkhir;
+      for (let i = 0; i < 256; i++) {
+        // Semua nilai > maxVal sehingga selalu menelusuri kedalaman maksimal lalu gagal
+        targets[i] = maxVal + 1 + i * 0.01;
+      }
+      return targets;
+    }
+
+    // average case: sampel deterministik merata di seluruh indeks [0, n-1]
+    const rng = DATA.createRng(98765 + n);
+    for (let i = 0; i < 256; i++) {
+      const idx = Math.floor(rng() * n);
+      targets[i] = dataset[idx].nilaiAkhir;
+    }
+    return targets;
+  }
+
+  function measureMetrics(dataset, targets, scenario, useRecursive) {
+    if (scenario === 'best' || scenario === 'worst') {
+      const traced = useRecursive
+        ? ALGO.binarySearchRecursiveTraced(dataset, targets[0])
+        : ALGO.binarySearchIterativeTraced(dataset, targets[0]);
+      return {
+        avgComparisons: traced.comparisons,
+        maxDepth: traced.maxDepth
+      };
+    }
+
+    // Average: rata-rata dari 64 sampel target
+    let totalComp = 0;
+    let totalDepth = 0;
+    const sampleCount = 64;
+    for (let i = 0; i < sampleCount; i++) {
+      const traced = useRecursive
+        ? ALGO.binarySearchRecursiveTraced(dataset, targets[i])
+        : ALGO.binarySearchIterativeTraced(dataset, targets[i]);
+      totalComp += traced.comparisons;
+      totalDepth += traced.maxDepth;
+    }
+    return {
+      avgComparisons: Number((totalComp / sampleCount).toFixed(2)),
+      maxDepth: Number((totalDepth / sampleCount).toFixed(2))
+    };
+  }
+
+  function benchmarkSingleMethod(dataset, targets, repetitions, isRecursive) {
+    const n = dataset.length;
+    const warmupRuns = Math.min(2000, Math.max(200, Math.floor(repetitions * 0.1)));
+    const minMeasureMs = 2.5;
+    const maxTotalRuns = repetitions * 40;
+    let sink = 0;
+
+    if (isRecursive) {
+      const high = n - 1;
+      for (let i = 0; i < warmupRuns; i++) {
+        sink += ALGO.binarySearchRecursiveFast(dataset, targets[i & 255], 0, high);
+      }
+
+      let totalRuns = 0;
+      let elapsedMs = 0;
+      const t0 = performance.now();
+      while (elapsedMs < minMeasureMs && totalRuns < maxTotalRuns) {
+        for (let i = 0; i < repetitions; i++) {
+          sink += ALGO.binarySearchRecursiveFast(dataset, targets[i & 255], 0, high);
+        }
+        totalRuns += repetitions;
+        elapsedMs = performance.now() - t0;
+      }
+      const rawMs = Math.max(0.001, elapsedMs);
+      const avgNs = (rawMs * 1e6) / totalRuns;
+      return {
+        totalMs: (avgNs * repetitions) / 1e6,
+        avgNs,
+        avgUs: avgNs / 1e3,
+        sink
+      };
+    }
+
+    for (let i = 0; i < warmupRuns; i++) {
+      sink += ALGO.binarySearchIterativeFast(dataset, targets[i & 255]);
+    }
+
+    let totalRuns = 0;
+    let elapsedMs = 0;
+    const t0 = performance.now();
+    while (elapsedMs < minMeasureMs && totalRuns < maxTotalRuns) {
+      for (let i = 0; i < repetitions; i++) {
+        sink += ALGO.binarySearchIterativeFast(dataset, targets[i & 255]);
+      }
+      totalRuns += repetitions;
+      elapsedMs = performance.now() - t0;
+    }
+    const rawMs = Math.max(0.001, elapsedMs);
+    const avgNs = (rawMs * 1e6) / totalRuns;
+    return {
+      totalMs: (avgNs * repetitions) / 1e6,
+      avgNs,
+      avgUs: avgNs / 1e3,
+      sink
+    };
+  }
+
+  function prewarmJit() {
+    const sample = DATA.generateBenchmarkDataset(64);
+    const targets = buildScenarioTargets(sample, 'average');
+    let sink = 0;
+    for (let i = 0; i < 15000; i++) {
+      const t = targets[i & 255];
+      sink += ALGO.binarySearchIterativeFast(sample, t);
+      sink += ALGO.binarySearchRecursiveFast(sample, t, 0, sample.length - 1);
+    }
+    return sink;
+  }
+
+  /**
+   * Menjalankan rangkaian benchmark untuk daftar ukuran input `sizes`.
+   *
+   * @param {object} config
+   * @param {number[]} config.sizes - Daftar ukuran masukan (misal [1, 10, 20, ..., 10000])
+   * @param {'iterative'|'recursive'|'both'} config.mode
+   * @param {'best'|'average'|'worst'} config.scenario
+   * @param {number} config.repetitions - Jumlah pengulangan batch per ukuran n
+   * @param {function} [config.onProgress] - Callback ({ currentIndex, total, size })
+   * @param {function} [config.shouldCancel] - Opsional untuk membatalkan proses
+   */
+  async function runBenchmarkSuite(config) {
+    const sizes = Array.from(new Set(config.sizes))
+      .map((v) => Math.max(1, Math.floor(v)))
+      .sort((a, b) => a - b);
+
+    const mode = config.mode || 'both';
+    const scenario = config.scenario || 'worst';
+    const repetitions = Math.max(1000, Math.floor(config.repetitions || 50000));
+    const results = [];
+
+    prewarmJit();
+
+    for (let i = 0; i < sizes.length; i++) {
+      if (config.shouldCancel && config.shouldCancel()) {
+        break;
+      }
+
+      const n = sizes[i];
+      if (config.onProgress) {
+        config.onProgress({
+          currentIndex: i,
+          total: sizes.length,
+          size: n
+        });
+      }
+
+      await yieldToUi();
+
+      const dataset = DATA.generateBenchmarkDataset(n);
+      const targets = buildScenarioTargets(dataset, scenario);
+
+      let iterative = null;
+      let recursive = null;
+
+      // Bergantian urutan eksekusi berdasarkan indeks genap/ganjil untuk mengurangi bias JIT/cache
+      const runIterFirst = i % 2 === 0;
+
+      if (mode === 'both') {
+        if (runIterFirst) {
+          iterative = benchmarkSingleMethod(dataset, targets, repetitions, false);
+          recursive = benchmarkSingleMethod(dataset, targets, repetitions, true);
+        } else {
+          recursive = benchmarkSingleMethod(dataset, targets, repetitions, true);
+          iterative = benchmarkSingleMethod(dataset, targets, repetitions, false);
+        }
+      } else if (mode === 'iterative') {
+        iterative = benchmarkSingleMethod(dataset, targets, repetitions, false);
+      } else {
+        recursive = benchmarkSingleMethod(dataset, targets, repetitions, true);
+      }
+
+      const iterMetrics = mode !== 'recursive' ? measureMetrics(dataset, targets, scenario, false) : null;
+      const recMetrics = mode !== 'iterative' ? measureMetrics(dataset, targets, scenario, true) : null;
+
+      const theoreticalMaxSteps = Math.floor(Math.log2(n)) + 1;
+      const complexityClass = scenario === 'best' ? 'O(1)' : 'O(log n)';
+
+      results.push({
+        n,
+        scenario,
+        scenarioLabel: SCENARIO_LABELS[scenario],
+        repetitions,
+        theoreticalMaxSteps,
+        complexityClass,
+        iterative: iterative
+          ? {
+              totalMs: iterative.totalMs,
+              avgNs: iterative.avgNs,
+              avgUs: iterative.avgUs,
+              comparisons: iterMetrics.avgComparisons,
+              stackDepth: iterMetrics.maxDepth
+            }
+          : null,
+        recursive: recursive
+          ? {
+              totalMs: recursive.totalMs,
+              avgNs: recursive.avgNs,
+              avgUs: recursive.avgUs,
+              comparisons: recMetrics.avgComparisons,
+              stackDepth: recMetrics.maxDepth
+            }
+          : null
+      });
+    }
+
+    if (config.onProgress) {
+      config.onProgress({
+        currentIndex: sizes.length,
+        total: sizes.length,
+        size: sizes[sizes.length - 1] || 0
+      });
+    }
+
+    return results;
+  }
+
+  /**
+   * Mem-parse string daftar input size seperti "1, 10, 20, 50, 100, 1000, 10000"
+   */
+  function parseInputSizes(rawText) {
+    if (!rawText || typeof rawText !== 'string') {
+      return [];
+    }
+    const tokens = rawText.split(/[\s,;]+/).filter(Boolean);
+    const parsed = [];
+    for (const token of tokens) {
+      const num = Number(token);
+      if (Number.isFinite(num) && num >= 1 && num <= 500000) {
+        parsed.push(Math.floor(num));
+      }
+    }
+    return Array.from(new Set(parsed)).sort((a, b) => a - b);
+  }
+
+  /**
+   * Membangun daftar ukuran masukan progresif dari 1 hingga `maxN`
+   * agar ketika user menginput satu nilai `n`, grafik dan tabel langsung terbentuk otomatis.
+   */
+  function buildProgressionSizes(maxN) {
+    const target = Math.min(100000, Math.max(1, Math.floor(maxN || 1)));
+    if (target === 1) return [1];
+
+    const anchors = [1, 10, 20, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
+    const sizes = anchors.filter((v) => v < target);
+
+    if (sizes.length <= 2 && target > 5) {
+      const mid = Math.max(2, Math.floor(target / 2));
+      if (!sizes.includes(mid)) sizes.push(mid);
+    }
+
+    sizes.push(target);
+    return Array.from(new Set(sizes)).sort((a, b) => a - b);
+  }
+
+  global.BenchmarkEngine = {
+    runBenchmarkSuite,
+    parseInputSizes,
+    buildProgressionSizes,
+    SCENARIO_LABELS
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+/**
+ * Renderer Grafik Perbandingan Running Time & Operasi (HTML5 Canvas High-DPI).
+ * Tidak bergantung pada CDN eksternal sehingga berjalan 100% offline dan mendukung ekspor PNG.
+ */
+
+(function (global) {
+  'use strict';
+
+  class BenchmarkChart {
+    constructor(canvas, tooltipEl) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.tooltipEl = tooltipEl;
+      this.results = [];
+      this.options = {
+        metric: 'avgNs', // 'avgNs' | 'totalMs' | 'comparisons'
+        xScale: 'linear', // 'linear' | 'log'
+        showTheoretical: false,
+        title: 'Perbandingan Running Time: Iteratif vs Rekursif'
+      };
+      this.points = [];
+      this.hoveredIndex = -1;
+
+      this._bindEvents();
+    }
+
+    _bindEvents() {
+      this.canvas.addEventListener('mousemove', (e) => this._updateHoverFromClientX(e.clientX));
+      this.canvas.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length) {
+          this._updateHoverFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      this.canvas.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length) {
+          this._updateHoverFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      this.canvas.addEventListener('mouseleave', () => this._clearHover());
+      window.addEventListener('resize', () => this.render());
+    }
+
+    _clearHover() {
+      this.hoveredIndex = -1;
+      if (this.tooltipEl) {
+        this.tooltipEl.hidden = true;
+      }
+      this.render();
+    }
+
+    setData(results, options) {
+      this.results = Array.isArray(results) ? results : [];
+      if (options) {
+        this.options = { ...this.options, ...options };
+      }
+      this.hoveredIndex = -1;
+      this.render();
+    }
+
+    setOptions(options) {
+      this.options = { ...this.options, ...options };
+      this.render();
+    }
+
+    _getMetricValue(entry, method) {
+      const target = entry[method];
+      if (!target) return null;
+      if (this.options.metric === 'totalMs') return target.totalMs;
+      if (this.options.metric === 'comparisons') return target.comparisons;
+      return target.avgNs;
+    }
+
+    _getYAxisLabel() {
+      if (this.options.metric === 'totalMs') return 'Total Waktu Batch (ms)';
+      if (this.options.metric === 'comparisons') return 'Jumlah Perbandingan (Operasi)';
+      return 'Rata-rata Running Time (ns / pencarian)';
+    }
+
+    _formatValue(val) {
+      if (val === null || val === undefined) return '-';
+      if (this.options.metric === 'comparisons') return Number(val).toFixed(val % 1 === 0 ? 0 : 2);
+      if (this.options.metric === 'totalMs') return `${Number(val).toFixed(3)} ms`;
+      return `${Number(val).toFixed(1)} ns`;
+    }
+
+    render() {
+      const canvas = this.canvas;
+      const parent = canvas.parentElement;
+      const width = Math.max(240, parent ? parent.clientWidth : 760);
+      const isCompact = width < 540;
+      const height = isCompact ? 300 : 380;
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+
+      const ctx = this.ctx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Latar Cream (#FFF5E1) selaras dengan kartu palet Burgundy & Cream
+      ctx.fillStyle = '#FFF5E1';
+      ctx.fillRect(0, 0, width, height);
+
+      if (!this.results.length) {
+        ctx.fillStyle = '#5E0F1A';
+        ctx.font = `500 ${isCompact ? 12 : 14}px system-ui, -apple-system, Segoe UI, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('Jalankan benchmark untuk menampilkan grafik.', width / 2, height / 2);
+        this.points = [];
+        return;
+      }
+
+      const pad = isCompact
+        ? { top: 58, right: 24, bottom: 48, left: 54 }
+        : { top: 44, right: 28, bottom: 56, left: 74 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      // Judul di dalam kanvas
+      ctx.fillStyle = '#3B0A12';
+      ctx.font = `600 ${isCompact ? 11.5 : 13}px system-ui, -apple-system, Segoe UI, sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.fillText(this.options.title, isCompact ? 12 : pad.left, 20, width - (isCompact ? 24 : pad.left + 200));
+
+      const nValues = this.results.map((r) => r.n);
+      const minN = Math.min(...nValues);
+      const maxN = Math.max(...nValues);
+
+      const iterValues = this.results.map((r) => this._getMetricValue(r, 'iterative')).filter((v) => v !== null);
+      const recValues = this.results.map((r) => this._getMetricValue(r, 'recursive')).filter((v) => v !== null);
+      const allY = [...iterValues, ...recValues];
+
+      let theoValues = [];
+      if (this.options.showTheoretical && allY.length > 0) {
+        const refVal = Math.max(...allY);
+        const maxLog = Math.max(1, Math.log2(maxN) + 1);
+        theoValues = this.results.map((r) => {
+          const steps = r.scenario === 'best' ? 1 : Math.log2(r.n) + 1;
+          return this.options.metric === 'comparisons' ? steps : (steps / maxLog) * refVal;
+        });
+        allY.push(...theoValues);
+      }
+
+      const maxYRaw = allY.length ? Math.max(...allY) : 10;
+      const maxY = maxYRaw <= 0 ? 10 : maxYRaw * 1.15;
+      const minY = 0;
+
+      const mapX = (n) => {
+        if (this.results.length === 1 || minN === maxN) {
+          return pad.left + plotW / 2;
+        }
+        if (this.options.xScale === 'log') {
+          const logMin = Math.log10(Math.max(1, minN));
+          const logMax = Math.log10(Math.max(1, maxN));
+          const ratio = (Math.log10(Math.max(1, n)) - logMin) / Math.max(0.0001, logMax - logMin);
+          return pad.left + ratio * plotW;
+        }
+        // Gunakan posisi indeks merata jika banyak titik kecil + titik besar, atau skala linear sesungguhnya
+        const ratio = (n - minN) / (maxN - minN);
+        return pad.left + ratio * plotW;
+      };
+
+      const mapY = (val) => {
+        const ratio = (val - minY) / Math.max(0.0001, maxY - minY);
+        return pad.top + plotH - ratio * plotH;
+      };
+
+      // Grid Horizontal & Label Y
+      const yTicks = 5;
+      ctx.strokeStyle = '#DCC8A3';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#5E0F1A';
+      ctx.font = '11px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.textAlign = 'right';
+
+      for (let t = 0; t <= yTicks; t++) {
+        const val = minY + ((maxY - minY) * t) / yTicks;
+        const y = mapY(val);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+
+        const label =
+          this.options.metric === 'comparisons'
+            ? val.toFixed(1)
+            : this.options.metric === 'totalMs'
+              ? val.toFixed(2)
+              : val >= 1000
+                ? `${(val / 1000).toFixed(1)}k`
+                : val.toFixed(0);
+        ctx.fillText(label, pad.left - 8, y + 4);
+      }
+
+      // Garis sumbu utama
+      ctx.strokeStyle = '#5E0F1A';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, pad.top + plotH);
+      ctx.lineTo(pad.left + plotW, pad.top + plotH);
+      ctx.stroke();
+
+      // Label X (tampilkan subset terjarak agar tidak bertumpuk)
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#5E0F1A';
+      let lastLabelX = -Infinity;
+      this.points = [];
+
+      this.results.forEach((entry, idx) => {
+        const x = mapX(entry.n);
+        const iterVal = this._getMetricValue(entry, 'iterative');
+        const recVal = this._getMetricValue(entry, 'recursive');
+        this.points.push({
+          idx,
+          x,
+          entry,
+          iterY: iterVal !== null ? mapY(iterVal) : null,
+          recY: recVal !== null ? mapY(recVal) : null
+        });
+
+        if (x - lastLabelX >= (isCompact ? 56 : 48) || idx === this.results.length - 1) {
+          ctx.strokeStyle = '#DCC8A3';
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top + plotH);
+          ctx.lineTo(x, pad.top + plotH + 5);
+          ctx.stroke();
+          const labelX = idx === this.results.length - 1 ? Math.min(width - 20, x) : x;
+          ctx.fillText(entry.n.toLocaleString('id-ID'), labelX, pad.top + plotH + 19);
+          lastLabelX = x;
+        }
+      });
+
+      // Judul Sumbu X & Y
+      ctx.fillStyle = '#3B0A12';
+      ctx.font = `600 ${isCompact ? 10.5 : 11.5}px system-ui, -apple-system, Segoe UI, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        `Ukuran Masukan (n) (Skala ${this.options.xScale === 'log' ? 'Logaritmik' : 'Linear'})`,
+        pad.left + plotW / 2,
+        height - 12
+      );
+
+      ctx.save();
+      ctx.translate(isCompact ? 13 : 18, pad.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(this._getYAxisLabel(), 0, 0);
+      ctx.restore();
+
+      // Kurva Teoretis O(log n) opsional
+      if (this.options.showTheoretical && theoValues.length) {
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(155, 29, 48, 0.45)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        this.results.forEach((r, idx) => {
+          const x = mapX(r.n);
+          const y = mapY(theoValues[idx]);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Gambar Seri Iteratif (#3B0A12 Dark Burgundy)
+      if (iterValues.length) {
+        this._drawSeries(
+          this.points.filter((p) => p.iterY !== null).map((p) => ({ x: p.x, y: p.iterY })),
+          '#3B0A12',
+          'circle'
+        );
+      }
+
+      // Gambar Seri Rekursif (#B0303C Wine Red)
+      if (recValues.length) {
+        this._drawSeries(
+          this.points.filter((p) => p.recY !== null).map((p) => ({ x: p.x, y: p.recY })),
+          '#B0303C',
+          'square'
+        );
+      }
+
+      // Highlight titik hover
+      if (this.hoveredIndex >= 0 && this.hoveredIndex < this.points.length) {
+        const pt = this.points[this.hoveredIndex];
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = '#800020';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pad.top);
+        ctx.lineTo(pt.x, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        if (pt.iterY !== null) {
+          ctx.fillStyle = '#3B0A12';
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.iterY, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FFF5E1';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        if (pt.recY !== null) {
+          ctx.fillStyle = '#B0303C';
+          ctx.fillRect(pt.x - 5.5, pt.recY - 5.5, 11, 11);
+          ctx.strokeStyle = '#FFF5E1';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(pt.x - 5.5, pt.recY - 5.5, 11, 11);
+        }
+      }
+
+      // Legenda di kanan atas (turun di bawah judul pada layar HP agar tidak bertumpuk)
+      this._drawLegend(ctx, width - pad.right, isCompact ? 36 : 16, iterValues.length > 0, recValues.length > 0);
+    }
+
+    _drawSeries(pts, color, shape) {
+      const ctx = this.ctx;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.stroke();
+
+      pts.forEach((p) => {
+        ctx.fillStyle = color;
+        ctx.strokeStyle = '#FFF5E1';
+        ctx.lineWidth = 1.5;
+        if (shape === 'square') {
+          ctx.fillRect(p.x - 3.5, p.y - 3.5, 7, 7);
+          ctx.strokeRect(p.x - 3.5, p.y - 3.5, 7, 7);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      });
+    }
+
+    _drawLegend(ctx, rightX, topY, hasIter, hasRec) {
+      const items = [];
+      if (hasIter) items.push({ label: 'Iteratif', color: '#3B0A12', dashed: false });
+      if (hasRec) items.push({ label: 'Rekursif', color: '#B0303C', dashed: false });
+      if (this.options.showTheoretical) items.push({ label: 'Referensi O(log n)', color: 'rgba(155, 29, 48, 0.5)', dashed: true });
+
+      ctx.font = '600 11.5px system-ui, -apple-system, Segoe UI, sans-serif';
+      let cursorX = rightX;
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const item = items[i];
+        const textW = ctx.measureText(item.label).width;
+        cursorX -= textW;
+        ctx.fillStyle = '#3B0A12';
+        ctx.textAlign = 'left';
+        ctx.fillText(item.label, cursorX, topY + 6);
+
+        cursorX -= 22;
+        ctx.save();
+        if (item.dashed) ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cursorX, topY + 2);
+        ctx.lineTo(cursorX + 16, topY + 2);
+        ctx.stroke();
+        ctx.restore();
+
+        cursorX -= 16;
+      }
+    }
+
+    _updateHoverFromClientX(clientX) {
+      if (!this.points.length) return;
+      const rect = this.canvas.getBoundingClientRect();
+      const mouseX = clientX - rect.left;
+
+      let closestIdx = -1;
+      let minDist = Infinity;
+      this.points.forEach((p, idx) => {
+        const d = Math.abs(p.x - mouseX);
+        if (d < minDist) {
+          minDist = d;
+          closestIdx = idx;
+        }
+      });
+
+      if (closestIdx === -1 || minDist > 42) {
+        this._clearHover();
+        return;
+      }
+
+      if (this.hoveredIndex !== closestIdx) {
+        this.hoveredIndex = closestIdx;
+        this.render();
+      }
+
+      if (this.tooltipEl) {
+        const pt = this.points[closestIdx];
+        const r = pt.entry;
+        const lines = [`<strong>n = ${r.n.toLocaleString('id-ID')}</strong> (${r.complexityClass})`];
+        if (r.iterative) {
+          lines.push(
+            `<span style="color:#3B0A12">●</span> Iteratif: <b>${r.iterative.avgNs.toFixed(1)} ns</b> (${r.iterative.comparisons} perbandingan)`
+          );
+        }
+        if (r.recursive) {
+          lines.push(
+            `<span style="color:#B0303C">■</span> Rekursif: <b>${r.recursive.avgNs.toFixed(1)} ns</b> (${r.recursive.comparisons} perbandingan, depth ${r.recursive.stackDepth})`
+          );
+        }
+        this.tooltipEl.innerHTML = lines.join('<br>');
+        this.tooltipEl.hidden = false;
+
+        const tooltipW = this.tooltipEl.offsetWidth || 210;
+        const leftPos = Math.max(8, Math.min(rect.width - tooltipW - 8, pt.x + 10));
+        this.tooltipEl.style.left = `${leftPos}px`;
+        this.tooltipEl.style.top = rect.width < 540 ? '48px' : '18px';
+      }
+    }
+
+    exportPng(filename) {
+      const link = document.createElement('a');
+      link.download = filename || 'grafik-binary-search.png';
+      link.href = this.canvas.toDataURL('image/png');
+      link.click();
+    }
+  }
+
+  global.BenchmarkChart = BenchmarkChart;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+/**
+ * Controller Aplikasi Web Satu Halaman:
+ * Menginput nilai n langsung memperbarui data mahasiswa, pencarian, tabel perbandingan, dan grafik otomatis.
+ */
+
+(function () {
+  'use strict';
+
+  const ALGO = window.BinarySearchAlgorithms;
+  const DATA = window.StudentData;
+  const BENCH = window.BenchmarkEngine;
+  const ChartClass = window.BenchmarkChart;
+
+  const DEFAULT_REPS = 30000;
+
+  const SCORE_KEY_LABELS = {
+    average: 'Rata-Rata Ujian',
+    math: 'Math Score',
+    reading: 'Reading Score',
+    writing: 'Writing Score'
+  };
+
+  const state = {
+    n: 1000,
+    scoreKey: 'average',
+    customRecords: null,
+    customFileName: '',
+    students: [],
+    currentPage: 1,
+    pageSize: 10,
+    highlightedIndex: -1,
+    benchmarkResults: [],
+    activeRunId: 0,
+    debounceTimer: null
+  };
+
+  const els = {
+    inputN: document.getElementById('input-n'),
+    btnRunAll: document.getElementById('btn-run-all'),
+    nPresets: document.querySelectorAll('.n-preset'),
+    scoreKeySelect: document.getElementById('score-key-select'),
+    scenarioSelect: document.getElementById('scenario-select'),
+    searchTargetInput: document.getElementById('search-target'),
+    btnSearchOnly: document.getElementById('btn-search-only'),
+
+    benchProgressWrap: document.getElementById('bench-progress-wrap'),
+    benchProgressBar: document.getElementById('bench-progress-bar'),
+    benchProgressText: document.getElementById('bench-progress-text'),
+
+    datasetMeta: document.getElementById('dataset-meta'),
+    csvFileInput: document.getElementById('csv-file-input'),
+    btnUploadCsv: document.getElementById('btn-upload-csv'),
+    btnResetCsv: document.getElementById('btn-reset-csv'),
+    btnToggleTable: document.getElementById('btn-toggle-table'),
+    studentTableSection: document.getElementById('student-table-section'),
+    searchResultBox: document.getElementById('search-result-box'),
+    studentTableBody: document.getElementById('student-table-body'),
+    btnPrevPage: document.getElementById('btn-prev-page'),
+    btnNextPage: document.getElementById('btn-next-page'),
+    pageIndicator: document.getElementById('page-indicator'),
+
+    chartMaxN: document.getElementById('chart-max-n'),
+    chartMetric: document.getElementById('chart-metric'),
+    chartXScale: document.getElementById('chart-xscale'),
+    btnExportPng: document.getElementById('btn-export-png'),
+    btnClearChart: document.getElementById('btn-clear-chart'),
+    chartCanvas: document.getElementById('benchmark-canvas'),
+    chartTooltip: document.getElementById('chart-tooltip'),
+
+    btnExportCsv: document.getElementById('btn-export-csv'),
+    benchmarkTableHead: document.getElementById('benchmark-table-head'),
+    benchmarkTableBody: document.getElementById('benchmark-table-body'),
+    dynamicConclusion: document.getElementById('dynamic-conclusion')
+  };
+
+  let chart = null;
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getSelectedMethod() {
+    const checked = document.querySelector('input[name="algo-mode"]:checked');
+    return checked ? checked.value : 'both';
+  }
+
+  function pickTargetForScenario(students, scenario) {
+    const len = students.length;
+    if (!len) return 0;
+    if (scenario === 'best') {
+      return students[(len - 1) >>> 1].nilaiAkhir;
+    }
+    if (scenario === 'worst') {
+      const minVal = students[0].nilaiAkhir;
+      const maxVal = students[len - 1].nilaiAkhir;
+      return maxVal + 1.25 <= 100 ? Number((maxVal + 1.25).toFixed(2)) : Math.max(0.01, Number((minVal - 1.25).toFixed(2)));
+    }
+    const idx = Math.floor(len * 0.72);
+    return students[idx].nilaiAkhir;
+  }
+
+  function formatScore(val, scoreKey) {
+    if (scoreKey === 'average') {
+      return Number(val).toFixed(2);
+    }
+    return Number.isInteger(val) ? String(val) : Number(val).toFixed(2);
+  }
+
+  function loadStudentsAndSearch(n, keepCustomTarget) {
+    const parsedN = Number(n);
+    const clamped = Number.isFinite(parsedN)
+      ? Math.min(100000, Math.max(1, Math.floor(parsedN)))
+      : 1000;
+    state.n = clamped;
+    state.scoreKey = els.scoreKeySelect ? els.scoreKeySelect.value : 'average';
+    els.inputN.value = clamped;
+    els.chartMaxN.textContent = clamped.toLocaleString('id-ID');
+
+    state.students = DATA.generateStudentDataset(clamped, {
+      scoreKey: state.scoreKey,
+      customRecords: state.customRecords,
+      strictUnique: false
+    });
+    state.currentPage = 1;
+    state.highlightedIndex = -1;
+
+    if (!keepCustomTarget) {
+      const scenarioTarget = pickTargetForScenario(state.students, els.scenarioSelect.value);
+      els.searchTargetInput.value = formatScore(scenarioTarget, state.scoreKey);
+    }
+
+    executeSearchOnly();
+  }
+
+  function renderStudentTable() {
+    const total = state.students.length;
+    const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+    state.currentPage = Math.min(totalPages, Math.max(1, state.currentPage));
+
+    const start = (state.currentPage - 1) * state.pageSize;
+    const end = Math.min(total, start + state.pageSize);
+    const slice = state.students.slice(start, end);
+
+    const minScore = total ? formatScore(state.students[0].nilaiAkhir, state.scoreKey) : '0';
+    const maxScore = total ? formatScore(state.students[total - 1].nilaiAkhir, state.scoreKey) : '0';
+    const keyLabel = SCORE_KEY_LABELS[state.scoreKey] || 'Rata-Rata Ujian';
+    const sourceLabel = state.customRecords
+      ? `CSV "${state.customFileName}" (${state.customRecords.length.toLocaleString('id-ID')} baris)`
+      : `Dataset Kaggle Students Performance (${Math.min(total, DATA.KAGGLE_BASE_COUNT).toLocaleString('id-ID')} data asli${total > DATA.KAGGLE_BASE_COUNT ? ' + ekspansi deterministik' : ''})`;
+    els.datasetMeta.textContent = `Total ${total.toLocaleString('id-ID')} siswa terurut ascending berdasar ${keyLabel} (${minScore} s.d. ${maxScore}) — Sumber: ${sourceLabel}.`;
+    els.pageIndicator.textContent = `Hal ${state.currentPage} / ${totalPages}`;
+    els.btnPrevPage.disabled = state.currentPage <= 1;
+    els.btnNextPage.disabled = state.currentPage >= totalPages;
+
+    els.studentTableBody.innerHTML = slice
+      .map((s, offset) => {
+        const idx = start + offset;
+        const isHighlight = idx === state.highlightedIndex;
+        const activeValStr = formatScore(s.nilaiAkhir, state.scoreKey);
+        return `
+          <tr class="${isHighlight ? 'highlight-row' : ''}">
+            <td><code>${idx}</code></td>
+            <td><code>${escapeHtml(s.id)}</code></td>
+            <td>${escapeHtml(s.gender)}</td>
+            <td>${escapeHtml(s.raceEthnicity)}</td>
+            <td>${escapeHtml(s.parentalEducation)}</td>
+            <td>${escapeHtml(s.lunch)}</td>
+            <td>${escapeHtml(s.testPrep)}</td>
+            <td>${s.mathScore}</td>
+            <td>${s.readingScore}</td>
+            <td>${s.writingScore}</td>
+            <td><strong>${s.averageScore.toFixed(2)}</strong></td>
+            <td><span class="badge badge-grade">${escapeHtml(s.grade)}</span></td>
+            <td>${escapeHtml(s.performa)}</td>
+            <td><button class="btn btn-outline btn-sm pick-score-btn" data-score="${activeValStr}" type="button">Cari Nilai Ini</button></td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    els.studentTableBody.querySelectorAll('.pick-score-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        els.searchTargetInput.value = btn.dataset.score;
+        executeSearchOnly();
+      });
+    });
+  }
+
+  function measureSingleSearchNs(target, isRecursive) {
+    const batch = 10000;
+    const minMeasureMs = 2.0;
+    const maxTotalRuns = batch * 40;
+    const data = state.students;
+    const n = data.length;
+    let sink = 0;
+    let totalRuns = 0;
+    let elapsedMs = 0;
+
+    const t0 = performance.now();
+    if (isRecursive) {
+      while (elapsedMs < minMeasureMs && totalRuns < maxTotalRuns) {
+        for (let i = 0; i < batch; i++) {
+          sink += ALGO.binarySearchRecursiveFast(data, target, 0, n - 1);
+        }
+        totalRuns += batch;
+        elapsedMs = performance.now() - t0;
+      }
+    } else {
+      while (elapsedMs < minMeasureMs && totalRuns < maxTotalRuns) {
+        for (let i = 0; i < batch; i++) {
+          sink += ALGO.binarySearchIterativeFast(data, target);
+        }
+        totalRuns += batch;
+        elapsedMs = performance.now() - t0;
+      }
+    }
+    return { avgNs: (Math.max(0.001, elapsedMs) * 1e6) / totalRuns, sink };
+  }
+
+  function executeSearchOnly() {
+    if (!state.students.length) return;
+    const rawTarget = els.searchTargetInput.value.trim();
+    const target = Number(rawTarget);
+    if (rawTarget === '' || !Number.isFinite(target)) {
+      els.searchResultBox.innerHTML = `<p class="empty-note">Masukkan nilai target numerik yang valid terlebih dahulu.</p>`;
+      return;
+    }
+
+    const method = getSelectedMethod();
+    const iterTrace = method !== 'recursive' ? ALGO.binarySearchIterativeTraced(state.students, target) : null;
+    const recTrace = method !== 'iterative' ? ALGO.binarySearchRecursiveTraced(state.students, target) : null;
+    const iterBench = method !== 'recursive' ? measureSingleSearchNs(target, false) : null;
+    const recBench = method !== 'iterative' ? measureSingleSearchNs(target, true) : null;
+
+    const primary = iterTrace || recTrace;
+    const matches = primary.found ? ALGO.collectMatchingRecords(state.students, primary.index) : [];
+
+    if (primary.found) {
+      state.highlightedIndex = primary.index;
+      state.currentPage = Math.floor(primary.index / state.pageSize) + 1;
+    } else {
+      state.highlightedIndex = -1;
+    }
+    renderStudentTable();
+
+    const targetLabel = formatScore(target, state.scoreKey);
+    const keyLabel = SCORE_KEY_LABELS[state.scoreKey] || 'Rata-Rata Ujian';
+    const statusBadge = primary.found
+      ? `<span class="badge badge-success">Ditemukan pada indeks ${primary.index}</span>`
+      : `<span class="badge badge-danger">Tidak Ditemukan (Target = ${targetLabel})</span>`;
+
+    const metricCards = [];
+    if (iterTrace) {
+      metricCards.push(`
+        <div class="metric-mini">
+          <h4><span class="badge badge-iter">Iteratif</span></h4>
+          <p>${iterTrace.comparisons} perbandingan (${iterBench.avgNs.toFixed(1)} ns)</p>
+          <small class="hint">Ruang tambahan: O(1)</small>
+        </div>
+      `);
+    }
+    if (recTrace) {
+      metricCards.push(`
+        <div class="metric-mini">
+          <h4><span class="badge badge-rec">Rekursif</span></h4>
+          <p>${recTrace.comparisons} perbandingan (${recBench.avgNs.toFixed(1)} ns)</p>
+          <small class="hint">Call stack: O(log n) (Depth: ${recTrace.maxDepth})</small>
+        </div>
+      `);
+    }
+
+    const matchesHtml = matches.length
+      ? `
+        <div class="student-match-list">
+          ${matches
+            .map(
+              (m) => `
+              <div class="student-match-item">
+                <div><strong>${escapeHtml(m.id)}</strong> &bull; ${escapeHtml(m.gender)} (${escapeHtml(m.raceEthnicity)})<br><span class="hint">Ort: ${escapeHtml(m.parentalEducation)} &bull; Lunch: ${escapeHtml(m.lunch)} &bull; Prep: ${escapeHtml(m.testPrep)}</span></div>
+                <div>${escapeHtml(keyLabel)}: <strong>${formatScore(m.nilaiAkhir, state.scoreKey)}</strong> (Grade <strong>${escapeHtml(m.grade)}</strong> &bull; ${escapeHtml(m.performa)})<br>Skor: Math <strong>${m.mathScore}</strong>, Reading <strong>${m.readingScore}</strong>, Writing <strong>${m.writingScore}</strong> (Avg <strong>${m.averageScore.toFixed(2)}</strong>)</div>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      `
+      : `<p class="empty-note">Tidak ada siswa dengan ${escapeHtml(keyLabel)} = ${targetLabel}. Pencarian berhenti setelah ${primary.comparisons} perbandingan (&le; &lfloor;log<sub>2</sub> ${state.students.length}&rfloor; + 1 = ${Math.floor(Math.log2(state.students.length)) + 1}).</p>`;
+
+    const traceStepsHtml = primary.steps
+      .map((st) => {
+        const action =
+          st.decision === 'MATCH'
+            ? `Cocok (${st.midValue.toFixed(2)} == ${target.toFixed(2)})`
+            : st.decision === 'GO_RIGHT'
+              ? `${st.midValue.toFixed(2)} &lt; ${target.toFixed(2)} &rarr; kanan (low = ${st.mid + 1})`
+              : `${st.midValue.toFixed(2)} &gt; ${target.toFixed(2)} &rarr; kiri (high = ${st.mid - 1})`;
+        return `<li>Langkah ${st.stepNumber}: rentang <code>[${st.low}..${st.high}]</code>, <code>mid = ${st.mid}</code> (${st.midValue.toFixed(2)}) &rarr; ${action}</li>`;
+      })
+      .join('');
+
+    const traceDetailsHtml = `
+      <details class="trace-details">
+        <summary>Lihat Jejak Langkah Binary Search (${primary.steps.length} langkah)</summary>
+        <ol class="trace-list">${traceStepsHtml}</ol>
+      </details>
+    `;
+
+    els.searchResultBox.innerHTML = `
+      <div class="result-status">
+        <div><strong>Hasil Pencarian pada n = ${state.students.length.toLocaleString('id-ID')}</strong></div>
+        ${statusBadge}
+      </div>
+      <div class="metrics-mini-grid">${metricCards.join('')}</div>
+      ${matchesHtml}
+      ${traceDetailsHtml}
+    `;
+  }
+
+  function renderBenchmarkTable(results) {
+    if (!results.length) {
+      els.benchmarkTableBody.innerHTML = `
+        <tr><td colspan="11" class="empty-cell">Grafik dan tabel dihapus. Masukkan nilai <strong>n</strong> atau klik <strong>Proses &amp; Hitung</strong> untuk menampilkan lagi.</td></tr>
+      `;
+      return;
+    }
+
+    const hasIter = results.some((r) => Boolean(r.iterative));
+    const hasRec = results.some((r) => Boolean(r.recursive));
+
+    const headerCells = [
+      '<th>Input Size (n)</th>',
+      '<th>Skenario</th>',
+      '<th>Kelas</th>'
+    ];
+    if (hasIter) {
+      headerCells.push('<th>Iteratif (ns)</th>', '<th>Iteratif Batch (ms)</th>', '<th>Perbandingan Iteratif</th>');
+    }
+    if (hasRec) {
+      headerCells.push('<th>Rekursif (ns)</th>', '<th>Rekursif Batch (ms)</th>', '<th>Perbandingan Rekursif</th>', '<th>Depth Stack</th>');
+    }
+    if (hasIter && hasRec) {
+      headerCells.push('<th>Perbandingan Kecepatan</th>');
+    }
+    els.benchmarkTableHead.innerHTML = `<tr>${headerCells.join('')}</tr>`;
+
+    els.benchmarkTableBody.innerHTML = results
+      .map((r) => {
+        const cells = [
+          `<td><strong>${r.n.toLocaleString('id-ID')}</strong></td>`,
+          `<td>${escapeHtml(r.scenario.toUpperCase())}</td>`,
+          `<td><code>${escapeHtml(r.complexityClass)}</code></td>`
+        ];
+
+        if (hasIter) {
+          cells.push(
+            `<td><strong>${r.iterative.avgNs.toFixed(1)}</strong></td>`,
+            `<td>${r.iterative.totalMs.toFixed(3)}</td>`,
+            `<td>${r.iterative.comparisons}</td>`
+          );
+        }
+        if (hasRec) {
+          cells.push(
+            `<td><strong>${r.recursive.avgNs.toFixed(1)}</strong></td>`,
+            `<td>${r.recursive.totalMs.toFixed(3)}</td>`,
+            `<td>${r.recursive.comparisons}</td>`,
+            `<td>${r.recursive.stackDepth}</td>`
+          );
+        }
+        if (hasIter && hasRec) {
+          const ratio = r.recursive.avgNs / r.iterative.avgNs;
+          let speedComparison = '<span class="badge badge-grade">Seimbang (1.00x)</span>';
+          if (ratio >= 1.03) {
+            speedComparison = `<span class="badge badge-iter">Iteratif ${ratio.toFixed(2)}x lebih cepat</span>`;
+          } else if (ratio <= 0.97) {
+            speedComparison = `<span class="badge badge-rec">Rekursif ${(1 / ratio).toFixed(2)}x lebih cepat</span>`;
+          }
+          cells.push(`<td>${speedComparison}</td>`);
+        }
+
+        return `<tr>${cells.join('')}</tr>`;
+      })
+      .join('');
+  }
+
+  function updateConclusion(results) {
+    if (!results.length) {
+      els.dynamicConclusion.innerHTML = `<p>Masukkan ukuran data <strong>n</strong> di atas untuk melihat ringkasan perbandingan efisiensi Iteratif vs Rekursif.</p>`;
+      return;
+    }
+
+    const last = results[results.length - 1];
+    if (last.iterative && last.recursive) {
+      const avgIter = results.reduce((acc, r) => acc + r.iterative.avgNs, 0) / results.length;
+      const avgRec = results.reduce((acc, r) => acc + r.recursive.avgNs, 0) / results.length;
+      const faster = avgIter <= avgRec ? 'Iteratif' : 'Rekursif';
+      const ratio = avgIter <= avgRec ? avgRec / avgIter : avgIter / avgRec;
+      els.dynamicConclusion.innerHTML = `
+        <p>
+          Untuk rentang <strong>n = 1 s.d. ${last.n.toLocaleString('id-ID')}</strong> (${escapeHtml(last.scenarioLabel)}),
+          kompleksitas waktu kedua algoritma sama-sama <code>${escapeHtml(last.complexityClass)}</code> (maksimal <strong>${last.iterative.comparisons}</strong> perbandingan pada n = ${last.n.toLocaleString('id-ID')}).
+          Secara empiris, rata-rata <strong>${faster}</strong> tercatat <strong>${ratio.toFixed(2)}x</strong> lebih cepat (${avgIter.toFixed(1)} ns vs ${avgRec.toFixed(1)} ns), dan Iteratif lebih hemat memori (<code>O(1)</code> vs <code>O(log n)</code> call stack).
+        </p>
+      `;
+    } else {
+      const name = last.iterative ? 'Iteratif' : 'Rekursif';
+      const metric = last.iterative || last.recursive;
+      els.dynamicConclusion.innerHTML = `
+        <p>
+          Pengujian metode <strong>${name}</strong> hingga <strong>n = ${last.n.toLocaleString('id-ID')}</strong> (${escapeHtml(last.scenarioLabel)})
+          membutuhkan <strong>${metric.comparisons}</strong> perbandingan dengan rata-rata waktu <strong>${metric.avgNs.toFixed(1)} ns</strong> (kompleksitas <code>${escapeHtml(last.complexityClass)}</code>).
+        </p>
+      `;
+    }
+  }
+
+  async function runAutoBenchmark(n, method, scenario) {
+    const runId = ++state.activeRunId;
+    const sizes = BENCH.buildProgressionSizes(n);
+
+    els.benchProgressWrap.hidden = false;
+    els.benchProgressBar.style.width = '0%';
+
+    const results = await BENCH.runBenchmarkSuite({
+      sizes,
+      mode: method,
+      scenario,
+      repetitions: DEFAULT_REPS,
+      shouldCancel: () => runId !== state.activeRunId,
+      onProgress: ({ currentIndex, total, size }) => {
+        if (runId !== state.activeRunId) return;
+        const pct = total ? Math.round((currentIndex / total) * 100) : 0;
+        els.benchProgressBar.style.width = `${pct}%`;
+        els.benchProgressText.textContent =
+          currentIndex < total
+            ? `Mengukur running time hingga n = ${n.toLocaleString('id-ID')} (titik n = ${size.toLocaleString('id-ID')}, ${currentIndex + 1}/${total})...`
+            : `Selesai! Grafik dan tabel untuk n = 1 s.d. ${n.toLocaleString('id-ID')} diperbarui.`;
+      }
+    });
+
+    if (runId !== state.activeRunId) return;
+
+    state.benchmarkResults = results;
+    renderBenchmarkTable(results);
+    updateConclusion(results);
+    els.btnClearChart.disabled = results.length === 0;
+
+    chart.setData(results, {
+      metric: els.chartMetric.value,
+      xScale: els.chartXScale.value,
+      showTheoretical: true,
+      title: `Binary Search s.d. n = ${n.toLocaleString('id-ID')} (${BENCH.SCENARIO_LABELS[scenario]})`
+    });
+  }
+
+  function processInputAndUpdateAll(keepCustomTarget) {
+    const rawN = Number(els.inputN.value);
+    const n = Number.isFinite(rawN) && rawN >= 1 ? Math.min(100000, Math.floor(rawN)) : 1;
+    const method = getSelectedMethod();
+    const scenario = els.scenarioSelect.value;
+
+    loadStudentsAndSearch(n, keepCustomTarget);
+    runAutoBenchmark(n, method, scenario);
+  }
+
+  function scheduleAutoUpdate() {
+    clearTimeout(state.debounceTimer);
+    state.debounceTimer = setTimeout(() => {
+      const val = Number(els.inputN.value);
+      if (Number.isFinite(val) && val >= 1) {
+        processInputAndUpdateAll(false);
+      }
+    }, 350);
+  }
+
+  function clearChartAndTable() {
+    state.activeRunId += 1;
+    state.benchmarkResults = [];
+    els.benchProgressWrap.hidden = true;
+    els.benchProgressBar.style.width = '0%';
+    els.chartTooltip.hidden = true;
+    els.btnClearChart.disabled = true;
+    renderBenchmarkTable([]);
+    updateConclusion([]);
+    chart.setData([]);
+  }
+
+  function exportCsv() {
+    if (!state.benchmarkResults.length) {
+      alert('Belum ada data tabel perbandingan untuk diunduh.');
+      return;
+    }
+
+    const headers = [
+      'InputSize_n',
+      'Scenario',
+      'ComplexityClass',
+      'Iterative_AvgNs',
+      'Iterative_BatchMs',
+      'Iterative_Comparisons',
+      'Recursive_AvgNs',
+      'Recursive_BatchMs',
+      'Recursive_Comparisons',
+      'Recursive_StackDepth'
+    ];
+
+    const lines = [headers.join(',')];
+    for (const r of state.benchmarkResults) {
+      lines.push([
+        r.n,
+        r.scenario,
+        r.complexityClass,
+        r.iterative ? r.iterative.avgNs.toFixed(2) : '',
+        r.iterative ? r.iterative.totalMs.toFixed(4) : '',
+        r.iterative ? r.iterative.comparisons : '',
+        r.recursive ? r.recursive.avgNs.toFixed(2) : '',
+        r.recursive ? r.recursive.totalMs.toFixed(4) : '',
+        r.recursive ? r.recursive.comparisons : '',
+        r.recursive ? r.recursive.stackDepth : ''
+      ].join(','));
+    }
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `perbandingan-binary-search-n${state.n}-${state.benchmarkResults[0].scenario}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function bindEvents() {
+    els.inputN.addEventListener('input', scheduleAutoUpdate);
+    els.inputN.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        clearTimeout(state.debounceTimer);
+        processInputAndUpdateAll(false);
+      }
+    });
+
+    els.btnRunAll.addEventListener('click', () => {
+      clearTimeout(state.debounceTimer);
+      processInputAndUpdateAll(false);
+    });
+
+    els.nPresets.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        clearTimeout(state.debounceTimer);
+        els.inputN.value = btn.dataset.n;
+        processInputAndUpdateAll(false);
+      });
+    });
+
+    document.querySelectorAll('input[name="algo-mode"]').forEach((radio) => {
+      radio.addEventListener('change', () => processInputAndUpdateAll(true));
+    });
+
+    if (els.scoreKeySelect) {
+      els.scoreKeySelect.addEventListener('change', () => processInputAndUpdateAll(false));
+    }
+
+    if (els.btnUploadCsv && els.csvFileInput) {
+      els.btnUploadCsv.addEventListener('click', () => {
+        els.csvFileInput.value = '';
+        els.csvFileInput.click();
+      });
+
+      els.csvFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = DATA.parseKaggleCsv(String(reader.result || ''), state.scoreKey);
+            state.customRecords = parsed;
+            state.customFileName = file.name;
+            if (els.btnResetCsv) els.btnResetCsv.hidden = false;
+            els.inputN.value = Math.min(100000, parsed.length);
+            processInputAndUpdateAll(false);
+          } catch (err) {
+            alert(`Gagal membaca CSV: ${err && err.message ? err.message : 'Format CSV tidak valid.'}`);
+          }
+        };
+        reader.onerror = () => {
+          alert('Terjadi kesalahan saat membaca file CSV dari perangkat.');
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+    }
+
+    if (els.btnResetCsv) {
+      els.btnResetCsv.addEventListener('click', () => {
+        state.customRecords = null;
+        state.customFileName = '';
+        els.btnResetCsv.hidden = true;
+        els.inputN.value = DATA.KAGGLE_BASE_COUNT;
+        processInputAndUpdateAll(false);
+      });
+    }
+
+    els.scenarioSelect.addEventListener('change', () => processInputAndUpdateAll(false));
+
+    els.btnSearchOnly.addEventListener('click', executeSearchOnly);
+    els.searchTargetInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') executeSearchOnly();
+    });
+
+    els.btnToggleTable.addEventListener('click', () => {
+      const hidden = els.studentTableSection.hidden;
+      els.studentTableSection.hidden = !hidden;
+      els.btnToggleTable.textContent = hidden ? 'Sembunyikan Tabel Data' : 'Tampilkan Tabel Data';
+    });
+
+    els.btnPrevPage.addEventListener('click', () => {
+      if (state.currentPage > 1) {
+        state.currentPage -= 1;
+        renderStudentTable();
+      }
+    });
+
+    els.btnNextPage.addEventListener('click', () => {
+      const totalPages = Math.ceil(state.students.length / state.pageSize);
+      if (state.currentPage < totalPages) {
+        state.currentPage += 1;
+        renderStudentTable();
+      }
+    });
+
+    els.chartMetric.addEventListener('change', () => chart.setOptions({ metric: els.chartMetric.value }));
+    els.chartXScale.addEventListener('change', () => chart.setOptions({ xScale: els.chartXScale.value }));
+
+    els.btnExportPng.addEventListener('click', () => {
+      if (!state.benchmarkResults.length) {
+        alert('Belum ada grafik untuk diunduh.');
+        return;
+      }
+      chart.exportPng(`grafik-binary-search-n${state.n}-${state.benchmarkResults[0].scenario}.png`);
+    });
+
+    els.btnClearChart.addEventListener('click', clearChartAndTable);
+    els.btnExportCsv.addEventListener('click', exportCsv);
+  }
+
+  function bootstrap() {
+    chart = new ChartClass(els.chartCanvas, els.chartTooltip);
+    bindEvents();
+    processInputAndUpdateAll(false);
+  }
+
+  document.addEventListener('DOMContentLoaded', bootstrap);
+})();
+
+  </script>
+</body>
+</html>
